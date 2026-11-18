@@ -5,8 +5,8 @@ Qodalis CLI は、スマートフォンに本物のコマンドラインを届�
 • 安全なランダムパスワードを作る generate-password
 • qr でテキストやリンクを QR コード画像に変換
 • グラフと Markdown をターミナルで表示
-• regex、json、csv のツールと、upper、camelCase、slug、pad、replace などの文字列ツール
-• cal、タイムスタンプ、cron スケジュール、lorem ipsum、乱数
+• regex、json のツールと、upper、camelCase、slug、pad、replace などの文字列ツール
+• cal、タイムスタンプ、lorem ipsum、乱数
 • ToDo リスト、ストップウォッチ、カウントダウンタイマー
 • HTTP リクエスト用の curl と wget、回線速度を測る speed-test
 
@@ -18,7 +18,7 @@ Qodalis CLI は、スマートフォンに本物のコマンドラインを届�
 
 ゲーム、そして pkg でもっと
 • 2048、テトリス、スネーク、マインスイーパー、数独、Wordle をタッチでもキーボードでも
-• pkg browse で追加パッケージを一覧表示、pkg add で数秒でインストール
+• pkg browse で追加パッケージ（csv、cron、text-to-image など）を一覧表示、pkg add で数秒でインストール
 • コネクトフォー、ハングマン、15 パズル、マスターマインドも近日登場
 
 コマンドラインからスマホを操作

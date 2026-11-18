@@ -1,9 +1,6 @@
 import { ICliModule } from '@qodalis/cli-core';
 import { game2048Module } from '@qodalis/cli-2048';
-import { browserStorageModule } from '@qodalis/cli-browser-storage';
 import { chartModule } from '@qodalis/cli-chart';
-import { cronModule } from '@qodalis/cli-cron';
-import { csvModule } from '@qodalis/cli-csv';
 import { curlModule } from '@qodalis/cli-curl';
 import { encodeModule } from '@qodalis/cli-encode';
 import { filesModule } from '@qodalis/cli-files';
@@ -30,7 +27,6 @@ import { stopwatchModule } from '@qodalis/cli-stopwatch';
 import { stringModule } from '@qodalis/cli-string';
 import { sudokuModule } from '@qodalis/cli-sudoku';
 import { tetrisModule } from '@qodalis/cli-tetris';
-import { textToImageModule } from '@qodalis/cli-text-to-image';
 import { todoModule } from '@qodalis/cli-todo';
 import { wgetModule } from '@qodalis/cli-wget';
 import { wordleModule } from '@qodalis/cli-wordle';
@@ -44,8 +40,9 @@ import { appModule } from './privacy-command';
 /**
  * Plugins bundled with the app. All of them run on the device; none needs a
  * Qodalis CLI server (curl, wget and speed-test only reach the URLs the user
- * gives them). The users plugin is left out: its first-run wizard asks for an
- * email and password before the terminal can be used.
+ * gives them). Plugins rarely used on a phone (csv, cron, text-to-image,
+ * browser-storage) are not bundled: `pkg add <name>` installs them, like the
+ * games that are not bundled.
  */
 export const CLI_MODULES: ICliModule[] = [
   // App commands (privacy policy, analytics opt-out) and the ads' command count
@@ -63,17 +60,13 @@ export const CLI_MODULES: ICliModule[] = [
   encodeModule,
   passwordGeneratorModule,
   qrModule,
-  textToImageModule,
   markdownModule,
-  csvModule,
   chartModule,
-  cronModule,
   stopwatchModule,
   todoModule,
   yesnoModule,
-  // Files and storage kept on the device
+  // Files kept on the device
   filesModule,
-  browserStorageModule,
   // Network
   curlModule,
   wgetModule,

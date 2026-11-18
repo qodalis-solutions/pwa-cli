@@ -5,8 +5,8 @@ STRUMENTI DI TUTTI I GIORNI
 • generate-password per password casuali e sicure
 • qr trasforma qualsiasi testo o link in un'immagine con codice QR
 • Grafici e Markdown visualizzati nel terminale
-• Strumenti per regex, json e csv, e per il testo: upper, camelCase, slug, pad, replace e altro
-• cal, timestamp, pianificazioni cron, lorem ipsum e numeri casuali
+• Strumenti per regex e json, e per il testo: upper, camelCase, slug, pad, replace e altro
+• cal, timestamp, lorem ipsum e numeri casuali
 • Una lista di cose da fare, un cronometro e un conto alla rovescia
 • curl e wget per le richieste HTTP, speed-test per la tua connessione
 
@@ -18,7 +18,7 @@ I FILE E L'EDITOR NANO
 
 GIOCHI, E ALTRO CON PKG
 • 2048, Tetris, Snake, Campo minato, Sudoku e Wordle, con il tocco o con la tastiera
-• pkg browse elenca i pacchetti aggiuntivi e pkg add ne installa uno in pochi secondi
+• pkg browse elenca i pacchetti aggiuntivi (csv, cron, text-to-image e altri) e pkg add ne installa uno in pochi secondi
 • Forza 4, l'Impiccato, il gioco del 15 e Mastermind sono in arrivo
 
 IL TUO TELEFONO DALLA RIGA DI COMANDO

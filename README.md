@@ -61,7 +61,7 @@ The CLI engine with every plugin that runs on the device; none needs a server. T
 
 | Area | Commands |
 | --- | --- |
-| Developer tools | `guid`, `hash`, `base64`, `jwt`, `regex`, `json`, `csv`, `cron`, string tools, password generator |
+| Developer tools | `guid`, `hash`, `base64`, `jwt`, `regex`, `json`, string tools, password generator (`csv`, `cron` and `text-to-image` with `pkg add`) |
 | File system | `ls`, `cd`, `cat`, `grep`, `sed`, `awk`, `find`, `tree`, pipes, aliases and the `nano` editor; files persist on the device |
 | Network | `curl`, `wget`, `speed-test`: the only commands that go online, and only to the URLs you give |
 | Productivity | To-do list, stopwatch, QR codes, Markdown, charts |

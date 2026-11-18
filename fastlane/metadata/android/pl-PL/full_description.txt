@@ -5,8 +5,8 @@ NARZĘDZIA NA CO DZIEŃ
 • generate-password do mocnych, losowych haseł
 • qr zamienia dowolny tekst lub link w obraz z kodem QR
 • Wykresy i Markdown wyświetlane w terminalu
-• Narzędzia do regex, json i csv oraz do tekstu: upper, camelCase, slug, pad, replace i inne
-• cal, znaczniki czasu, harmonogramy cron, lorem ipsum i liczby losowe
+• Narzędzia do regex i json oraz do tekstu: upper, camelCase, slug, pad, replace i inne
+• cal, znaczniki czasu, lorem ipsum i liczby losowe
 • Lista zadań, stoper i minutnik
 • curl i wget do żądań HTTP, speed-test do sprawdzenia połączenia
 
@@ -18,7 +18,7 @@ PLIKI I EDYTOR NANO
 
 GRY, A Z PKG JESZCZE WIĘCEJ
 • 2048, Tetris, Snake, Saper, Sudoku i Wordle, dotykiem lub z klawiatury
-• pkg browse pokazuje dodatkowe pakiety, a pkg add instaluje dowolny w kilka sekund
+• pkg browse pokazuje dodatkowe pakiety (csv, cron, text-to-image i inne), a pkg add instaluje dowolny w kilka sekund
 • Wkrótce: Czwórki, Wisielec, Piętnastka i Mastermind
 
 TWÓJ TELEFON W WIERSZU POLECEŃ

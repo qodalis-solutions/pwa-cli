@@ -5,8 +5,8 @@ HER GÜN İÇİN ARAÇLAR
 • Güçlü, rastgele şifreler için generate-password
 • qr, herhangi bir metni veya bağlantıyı QR kod görseline dönüştürür
 • Terminalde grafikler ve Markdown
-• regex, json ve csv araçları, ayrıca metin araçları: upper, camelCase, slug, pad, replace ve daha fazlası
-• cal, zaman damgaları, cron zamanlamaları, lorem ipsum ve rastgele sayılar
+• regex ve json araçları, ayrıca metin araçları: upper, camelCase, slug, pad, replace ve daha fazlası
+• cal, zaman damgaları, lorem ipsum ve rastgele sayılar
 • Yapılacaklar listesi, kronometre ve geri sayım sayacı
 • HTTP istekleri için curl ve wget, bağlantınız için speed-test
 
@@ -18,7 +18,7 @@ DOSYALAR VE NANO DÜZENLEYİCİ
 
 OYUNLAR VE PKG İLE DAHA FAZLASI
 • 2048, Tetris, Snake, Mayın Tarlası, Sudoku ve Wordle, dokunarak ya da klavyeyle
-• pkg browse ek paketleri listeler, pkg add birini saniyeler içinde kurar
+• pkg browse ek paketleri listeler (csv, cron, text-to-image ve daha fazlası), pkg add birini saniyeler içinde kurar
 • Dört Taş, Adam Asmaca, 15 bulmacası ve Mastermind yolda
 
 TELEFONUNUZ KOMUT SATIRINDA

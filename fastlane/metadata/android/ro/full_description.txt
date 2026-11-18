@@ -5,8 +5,8 @@ UNELTE PENTRU FIECARE ZI
 • generate-password pentru parole aleatorii puternice
 • qr transformă orice text sau link într-o imagine cu cod QR
 • Grafice și Markdown afișate în terminal
-• Unelte pentru regex, json și csv, plus unelte pentru text: upper, camelCase, slug, pad, replace și altele
-• cal, marcaje de timp, programări cron, lorem ipsum și numere aleatorii
+• Unelte pentru regex și json, plus unelte pentru text: upper, camelCase, slug, pad, replace și altele
+• cal, marcaje de timp, lorem ipsum și numere aleatorii
 • O listă de sarcini, un cronometru și o numărătoare inversă
 • curl și wget pentru cereri HTTP, speed-test pentru conexiunea ta
 
@@ -18,7 +18,7 @@ FIȘIERE ȘI EDITORUL NANO
 
 JOCURI, ȘI MAI MULTE CU PKG
 • 2048, Tetris, Snake, Minesweeper, Sudoku și Wordle, prin atingere sau de la tastatură
-• pkg browse listează pachetele suplimentare, iar pkg add instalează unul în câteva secunde
+• pkg browse listează pachetele suplimentare (csv, cron, text-to-image și altele), iar pkg add instalează unul în câteva secunde
 • Connect Four, Spânzurătoarea, Perspico (puzzle 15) și Mastermind sunt pe drum
 
 TELEFONUL TĂU DIN LINIA DE COMANDĂ
