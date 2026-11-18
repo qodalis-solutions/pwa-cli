@@ -5,8 +5,8 @@ DES OUTILS POUR TOUS LES JOURS
 • generate-password pour des mots de passe aléatoires robustes
 • qr transforme n'importe quel texte ou lien en image de QR code
 • Graphiques et Markdown affichés dans le terminal
-• Outils regex, json et csv, et outils de texte : upper, camelCase, slug, pad, replace et plus encore
-• cal, horodatages, planifications cron, lorem ipsum et nombres aléatoires
+• Outils regex et json, et outils de texte : upper, camelCase, slug, pad, replace et plus encore
+• cal, horodatages, lorem ipsum et nombres aléatoires
 • Une liste de tâches, un chronomètre et un compte à rebours
 • curl et wget pour les requêtes HTTP, speed-test pour votre connexion
 
@@ -18,7 +18,7 @@ LES FICHIERS ET L'ÉDITEUR NANO
 
 DES JEUX, ET PLUS AVEC PKG
 • 2048, Tetris, Snake, Démineur, Sudoku et Wordle, au doigt ou au clavier
-• pkg browse liste les paquets supplémentaires et pkg add en installe un en quelques secondes
+• pkg browse liste les paquets supplémentaires (csv, cron, text-to-image et plus) et pkg add en installe un en quelques secondes
 • Puissance 4, le Pendu, le taquin et Mastermind arrivent bientôt
 
 VOTRE TÉLÉPHONE EN LIGNE DE COMMANDE

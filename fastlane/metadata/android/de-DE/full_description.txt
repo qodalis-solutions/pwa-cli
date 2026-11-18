@@ -5,8 +5,8 @@ WERKZEUGE FÜR JEDEN TAG
 • generate-password für starke Zufallspasswörter
 • qr macht aus jedem Text oder Link ein QR-Code-Bild
 • Diagramme und Markdown, im Terminal dargestellt
-• Werkzeuge für regex, json und csv, dazu Textfunktionen: upper, camelCase, slug, pad, replace und mehr
-• cal, Zeitstempel, Cron-Zeitpläne, Lorem ipsum und Zufallszahlen
+• Werkzeuge für regex und json, dazu Textfunktionen: upper, camelCase, slug, pad, replace und mehr
+• cal, Zeitstempel, Lorem ipsum und Zufallszahlen
 • Eine To-do-Liste, eine Stoppuhr und ein Countdown-Timer
 • curl und wget für HTTP-Anfragen, speed-test für deine Verbindung
 
@@ -18,7 +18,7 @@ DATEIEN UND DER EDITOR NANO
 
 SPIELE, UND MEHR MIT PKG
 • 2048, Tetris, Snake, Minesweeper, Sudoku und Wordle, per Touch oder Tastatur
-• pkg browse listet zusätzliche Pakete auf, pkg add installiert eines in Sekunden
+• pkg browse listet zusätzliche Pakete auf (csv, cron, text-to-image und mehr), pkg add installiert eines in Sekunden
 • Vier gewinnt, Galgenmännchen, 15-Puzzle und Mastermind sind unterwegs
 
 DEIN HANDY AUF DER KOMMANDOZEILE

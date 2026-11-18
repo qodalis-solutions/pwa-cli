@@ -5,8 +5,8 @@ HERRAMIENTAS PARA EL DÍA A DÍA
 • generate-password para contraseñas aleatorias seguras
 • qr convierte cualquier texto o enlace en una imagen de código QR
 • Gráficos y Markdown mostrados en el terminal
-• Herramientas de regex, json y csv, y de texto: upper, camelCase, slug, pad, replace y más
-• cal, marcas de tiempo, programaciones cron, lorem ipsum y números aleatorios
+• Herramientas de regex y json, y de texto: upper, camelCase, slug, pad, replace y más
+• cal, marcas de tiempo, lorem ipsum y números aleatorios
 • Una lista de tareas, un cronómetro y una cuenta atrás
 • curl y wget para peticiones HTTP, speed-test para medir tu conexión
 
@@ -18,7 +18,7 @@ ARCHIVOS Y EL EDITOR NANO
 
 JUEGOS, Y MÁS CON PKG
 • 2048, Tetris, Snake, Buscaminas, Sudoku y Wordle, con el dedo o con el teclado
-• pkg browse muestra los paquetes adicionales y pkg add instala uno en segundos
+• pkg browse muestra los paquetes adicionales (csv, cron, text-to-image y más) y pkg add instala uno en segundos
 • Conecta 4, el Ahorcado, el 15-puzzle y Mastermind están en camino
 
 TU MÓVIL DESDE LA LÍNEA DE COMANDOS

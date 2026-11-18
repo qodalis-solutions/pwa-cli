@@ -5,8 +5,8 @@ EVERYDAY TOOLS
 • generate-password for strong random passwords
 • qr turns any text or link into a QR code image
 • Charts and Markdown rendered in the terminal
-• regex, json and csv tools, plus string tools: upper, camelCase, slug, pad, replace and more
-• cal, timestamps, cron schedules, lorem ipsum and random numbers
+• regex and json tools, plus string tools: upper, camelCase, slug, pad, replace and more
+• cal, timestamps, lorem ipsum and random numbers
 • A to-do list, a stopwatch and a countdown timer
 • curl and wget for HTTP requests, speed-test for your connection
 
@@ -18,7 +18,7 @@ FILES AND THE NANO EDITOR
 
 GAMES, AND MORE WITH PKG
 • 2048, Tetris, Snake, Minesweeper, Sudoku and Wordle, played by touch or keyboard
-• pkg browse lists extra packages and pkg add installs one in seconds
+• pkg browse lists extra packages (csv, cron, text-to-image and more) and pkg add installs one in seconds
 • Connect Four, Hangman, 15-puzzle and Mastermind are on the way
 
 YOUR PHONE FROM THE COMMAND LINE

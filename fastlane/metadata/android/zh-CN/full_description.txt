@@ -5,8 +5,8 @@ Qodalis CLI 把真正的命令行装进你的手机。输入命令，按下回�
 • generate-password 生成高强度随机密码
 • qr 把任意文本或链接变成二维码图片
 • 在终端中显示图表和 Markdown
-• regex、json、csv 工具，以及 upper、camelCase、slug、pad、replace 等字符串工具
-• cal、时间戳、cron 计划、lorem ipsum 和随机数
+• regex、json 工具，以及 upper、camelCase、slug、pad、replace 等字符串工具
+• cal、时间戳、lorem ipsum 和随机数
 • 待办清单、秒表和倒计时器
 • 用 curl 和 wget 发送 HTTP 请求，用 speed-test 测试网速
 
@@ -18,7 +18,7 @@ Qodalis CLI 把真正的命令行装进你的手机。输入命令，按下回�
 
 游戏，用 pkg 还能更多
 • 2048、俄罗斯方块、贪吃蛇、扫雷、数独和 Wordle，触屏或键盘皆可玩
-• pkg browse 列出更多扩展包，pkg add 几秒内即可安装
+• pkg browse 列出更多扩展包（csv、cron、text-to-image 等），pkg add 几秒内即可安装
 • 四子棋、猜词游戏、数字华容道和 Mastermind 即将推出
 
 在命令行里掌控手机

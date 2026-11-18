@@ -5,8 +5,8 @@ Qodalis CLI는 휴대폰에 진짜 명령줄을 담았습니다. 명령을 입�
 • 강력한 무작위 비밀번호를 만드는 generate-password
 • qr로 텍스트나 링크를 QR 코드 이미지로 변환
 • 터미널에서 보는 차트와 Markdown
-• regex, json, csv 도구와 upper, camelCase, slug, pad, replace 등 문자열 도구
-• cal, 타임스탬프, cron 일정, lorem ipsum, 난수
+• regex, json 도구와 upper, camelCase, slug, pad, replace 등 문자열 도구
+• cal, 타임스탬프, lorem ipsum, 난수
 • 할 일 목록, 스톱워치, 카운트다운 타이머
 • HTTP 요청을 위한 curl과 wget, 연결 속도를 재는 speed-test
 
@@ -18,7 +18,7 @@ Qodalis CLI는 휴대폰에 진짜 명령줄을 담았습니다. 명령을 입�
 
 게임, 그리고 pkg로 더 많이
 • 2048, 테트리스, 스네이크, 지뢰찾기, 스도쿠, Wordle을 터치나 키보드로
-• pkg browse로 추가 패키지를 보고 pkg add로 몇 초 만에 설치
+• pkg browse로 추가 패키지(csv, cron, text-to-image 등)를 보고 pkg add로 몇 초 만에 설치
 • 사목, 행맨, 15 퍼즐, 마스터마인드도 곧 나옵니다
 
 명령줄에서 만나는 내 휴대폰
