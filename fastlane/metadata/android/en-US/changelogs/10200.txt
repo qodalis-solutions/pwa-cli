@@ -1,0 +1,5 @@
+• Long commands no longer repeat themselves on a narrow screen, and the prompt shortens long user names
+• pkg is easier to read on a phone; pkg search and pkg info find and describe plugins
+• Linked servers are monitored and reconnect on their own, and show rich tables and prompts
+• csv, cron, text-to-image, cookies and local-storage are now added with pkg add
+• Qodalis CLI 2.12.1 and newer games
