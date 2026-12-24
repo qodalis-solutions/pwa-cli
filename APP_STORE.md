@@ -36,6 +36,10 @@ Apple Developer account is not configured. Android's counterpart is [PLAY_STORE.
 
 ## Privacy answers (App Store Connect)
 
+Published on 2026-12-24, matching the Play *Data safety* form (PLAY_STORE.md): Device ID (linked, used to track), Coarse
+Location, Product Interaction and Advertising Data (linked), Crash Data, Performance Data and Other Diagnostic Data (not
+linked), for third-party advertising and analytics.
+
 - Data used to track you: device ID (the advertising identifier, third-party advertising). The tracking prompt comes
   after Google's consent message (UMP) and before the first ad request.
 - Data collected by the Google Mobile Ads SDK, as declared in its own manifest (`GoogleMobileAds.framework`) and in
