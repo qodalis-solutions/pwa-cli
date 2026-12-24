@@ -3,10 +3,9 @@
 <plist version="1.0">
 <dict>
 	<!-- The app's own code collects nothing and calls no required-reason API. The data below is what the Google Mobile Ads SDK (and Firebase Analytics, which collects a subset of it) collects, copied from GoogleMobileAds.framework's own manifest and Google's App Store data disclosure (developers.google.com/admob/ios/privacy/data-disclosure). Firebase Analytics adds app-instance ID, product interaction and coarse location from the masked IP (support.google.com/analytics/answer/11582702), all covered by the types listed. The SDKs' own manifests declare their required-reason APIs; no tracking domains are listed because the Mobile Ads manifest declares none and Google documents none. Keep in step with the App Store privacy answers (APP_STORE.md). -->
-	<key>NSPrivacyTracking</key>
-	<true/>
-	<key>NSPrivacyTrackingDomains</key>
-	<array/>
+	<!-- NSPrivacyTracking and NSPrivacyTrackingDomains are left out, as in Google Mobile Ads' own manifest: Apple rejects
+	     "tracking true" with an empty domain list (ITMS-91064), and Google documents no tracking domains to list.
+	     Tracking is declared per data type below (Device ID). -->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
 		<dict>
