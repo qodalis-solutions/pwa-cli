@@ -1,4 +1,4 @@
-Qodalis CLI lleva una línea de comandos de verdad a tu celular. Escribe un comando y presiona Enter: más de 100 comandos se ejecutan en tu dispositivo, funcionan sin conexión y no necesitan ninguna cuenta en línea.
+Qodalis CLI lleva una línea de comandos de verdad a tu celular. Escribe un comando y presiona Enter: más de 100 comandos se ejecutan en tu dispositivo, y no necesitan ninguna cuenta en línea.
 
 HERRAMIENTAS PARA EL DÍA A DÍA
 • guid, hash (SHA-1/256/384/512), base64, hex, url, jwt decode, binary y morse

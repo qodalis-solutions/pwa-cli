@@ -1,4 +1,4 @@
-O Qodalis CLI coloca uma linha de comando de verdade no seu celular. Digite um comando e toque em Enter: mais de 100 comandos rodam direto no seu aparelho, funcionam offline e não precisam de conta online.
+O Qodalis CLI coloca uma linha de comando de verdade no seu celular. Digite um comando e toque em Enter: mais de 100 comandos rodam direto no seu aparelho, e não precisam de conta online.
 
 FERRAMENTAS PARA O DIA A DIA
 • guid, hash (SHA-1/256/384/512), base64, hex, url, jwt decode, binary e morse

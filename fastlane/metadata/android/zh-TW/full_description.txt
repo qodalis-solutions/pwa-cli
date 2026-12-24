@@ -1,4 +1,4 @@
-Qodalis CLI 把真正的命令列裝進你的手機。輸入指令，按下 Enter：100 多個指令直接在裝置上執行，離線也能用，不需要任何線上帳號。
+Qodalis CLI 把真正的命令列裝進你的手機。輸入指令，按下 Enter：100 多個指令直接在裝置上執行，不需要任何線上帳號。
 
 日常工具
 • guid、hash（SHA-1/256/384/512）、base64、hex、url、jwt decode、binary 和 morse

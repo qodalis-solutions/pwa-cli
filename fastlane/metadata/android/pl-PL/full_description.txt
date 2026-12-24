@@ -1,4 +1,4 @@
-Qodalis CLI to prawdziwy wiersz poleceń w Twoim telefonie. Wpisz polecenie i naciśnij Enter: ponad 100 poleceń działa bezpośrednio na urządzeniu, także offline, i nie wymaga żadnego konta online.
+Qodalis CLI to prawdziwy wiersz poleceń w Twoim telefonie. Wpisz polecenie i naciśnij Enter: ponad 100 poleceń działa bezpośrednio na urządzeniu, i nie wymaga żadnego konta online.
 
 NARZĘDZIA NA CO DZIEŃ
 • guid, hash (SHA-1/256/384/512), base64, hex, url, jwt decode, binary i morse

@@ -1,4 +1,4 @@
-Qodalis CLI bringt eine echte Kommandozeile auf dein Handy. Befehl eingeben, Enter drücken: Über 100 Befehle laufen direkt auf deinem Gerät, funktionieren offline und brauchen kein Online-Konto.
+Qodalis CLI bringt eine echte Kommandozeile auf dein Handy. Befehl eingeben, Enter drücken: Über 100 Befehle laufen direkt auf deinem Gerät, brauchen kein Online-Konto.
 
 WERKZEUGE FÜR JEDEN TAG
 • guid, hash (SHA-1/256/384/512), base64, hex, url, jwt decode, binary und morse

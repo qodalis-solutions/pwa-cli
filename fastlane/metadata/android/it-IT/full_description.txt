@@ -1,4 +1,4 @@
-Qodalis CLI porta una vera riga di comando sul tuo telefono. Scrivi un comando e premi Invio: oltre 100 comandi girano direttamente sul tuo dispositivo, funzionano offline e non richiedono alcun account online.
+Qodalis CLI porta una vera riga di comando sul tuo telefono. Scrivi un comando e premi Invio: oltre 100 comandi girano direttamente sul tuo dispositivo, e non richiedono alcun account online.
 
 STRUMENTI DI TUTTI I GIORNI
 • guid, hash (SHA-1/256/384/512), base64, hex, url, jwt decode, binary e morse

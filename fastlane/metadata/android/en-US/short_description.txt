@@ -1,1 +1,1 @@
-Offline terminal with 100+ commands: dev tools, files, nano, QR, charts, games
+Mobile terminal with 100+ commands: dev tools, files, nano, QR, charts, games

@@ -1,1 +1,1 @@
-Qodalis CLI: Offline-Terminal
+Qodalis CLI: Mobiles Terminal

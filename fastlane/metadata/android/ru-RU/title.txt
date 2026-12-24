@@ -1,1 +1,1 @@
-Qodalis CLI: Офлайн-терминал
+Qodalis CLI: Терминал в руках
