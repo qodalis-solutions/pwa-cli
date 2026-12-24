@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Qodalis CLI",
   "short_name": "Qodalis CLI",
-  "description": "A full terminal in your pocket: offline commands, developer tools and games from the Qodalis CLI.",
+  "description": "A full terminal in your pocket: commands, developer tools and games from the Qodalis CLI.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./",

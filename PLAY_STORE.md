@@ -103,7 +103,7 @@ keyPassword=...
      for one Play locale. `fastlane listing` creates or updates each of these translations and pushes
      the images; `fastlane listing validate:true` lets Google check everything without saving, and
      `fastlane listing images_only:true` pushes only the images. The lane attaches the listing to the
-     latest internal build, as RateBell's does. Title in English: *Qodalis CLI: Offline Terminal*.
+     latest internal build, as RateBell's does. Title in English: *Qodalis CLI: Mobile Terminal*.
 
 ## 3. First release (manual)
 

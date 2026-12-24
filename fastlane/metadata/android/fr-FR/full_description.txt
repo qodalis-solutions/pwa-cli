@@ -1,4 +1,4 @@
-Qodalis CLI met une vraie ligne de commande dans votre téléphone. Tapez une commande, appuyez sur Entrée : plus de 100 commandes s'exécutent directement sur votre appareil, fonctionnent hors ligne et ne demandent aucun compte en ligne.
+Qodalis CLI met une vraie ligne de commande dans votre téléphone. Tapez une commande, appuyez sur Entrée : plus de 100 commandes s'exécutent directement sur votre appareil, et ne demandent aucun compte en ligne.
 
 DES OUTILS POUR TOUS LES JOURS
 • guid, hash (SHA-1/256/384/512), base64, hex, url, jwt decode, binary et morse

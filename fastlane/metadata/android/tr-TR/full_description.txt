@@ -1,4 +1,4 @@
-Qodalis CLI, telefonunuza gerçek bir komut satırı getirir. Bir komut yazın ve Enter'a basın: 100'den fazla komut doğrudan cihazınızda çalışır, çevrimdışı kullanılabilir ve hiçbir çevrimiçi hesap gerektirmez.
+Qodalis CLI, telefonunuza gerçek bir komut satırı getirir. Bir komut yazın ve Enter'a basın: 100'den fazla komut doğrudan cihazınızda çalışır, ve hiçbir çevrimiçi hesap gerektirmez.
 
 HER GÜN İÇİN ARAÇLAR
 • guid, hash (SHA-1/256/384/512), base64, hex, url, jwt decode, binary ve morse

@@ -1,4 +1,4 @@
-Qodalis CLI puts a real command line on your phone. Type a command, press Enter: more than 100 commands run right on your device, work offline and need no online account.
+Qodalis CLI puts a real command line on your phone. Type a command, press Enter: more than 100 commands run right on your device, need no online account.
 
 EVERYDAY TOOLS
 • guid, hash (SHA-1/256/384/512), base64, hex, url, jwt decode, binary and morse

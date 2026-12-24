@@ -1,1 +1,1 @@
-Qodalis CLI: オフラインターミナル
+Qodalis CLI: モバイルターミナル

@@ -1,1 +1,1 @@
-Qodalis CLI：离线终端
+Qodalis CLI：移动终端
