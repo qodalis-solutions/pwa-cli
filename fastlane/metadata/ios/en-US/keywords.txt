@@ -1,0 +1,1 @@
+command line,shell,developer,tools,nano,editor,qr code,games,2048,hash,base64,json,regex,uuid

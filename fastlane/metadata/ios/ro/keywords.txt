@@ -1,0 +1,1 @@
+linie de comandă,shell,dezvoltator,unelte,nano,editor,cod qr,jocuri,2048,hash,base64,json
