@@ -143,7 +143,7 @@ Still placeholders, until the Apple, AdMob and Firebase accounts are set up (det
   units (`src/app/ad-units.appstore.ts`), so the simulator and TestFlight show test ads only.
 - **Analytics**: without `ios/App/App/GoogleService-Info.plist` Firebase is never started and every analytics call does
   nothing; add the file from the Firebase console and rebuild.
-- **Store listing**: none; there is no `fastlane/metadata/ios`, no CI job and no iOS privacy-policy text yet.
+- **Releases**: `develop` uploads to TestFlight and `main` submits to the App Store from CI (`ios-testers` in `ci.yml`, `ios-production` in `release.yml`), see [APP_STORE.md](APP_STORE.md).
 
 ## Releases
 
@@ -159,8 +159,8 @@ flowchart LR
 | Event | CI job | Result |
 | --- | --- | --- |
 | Pull request into `develop` or `main` | `ci.yml` | Build, Playwright tests, Android debug APK |
-| Merge into `develop` | `ci.yml` | Build, Playwright tests, signed bundle rolled out to Play internal testers: Google's test ads, version tagged `· internal` |
-| Merge into `main` | `release.yml` | Publishes the PWA, rebuilds the version testers had with the real ads and uploads it to production under a new versionCode |
+| Merge into `develop` | `ci.yml` | Build, Playwright tests, signed bundle rolled out to Play internal testers and an iOS build uploaded to TestFlight: Google's test ads, version tagged `· internal` |
+| Merge into `main` | `release.yml` | Publishes the PWA, rebuilds the version testers had with the real ads and uploads it to production under a new versionCode; the iOS build is submitted for App Review (skipped when that version is already submitted or live) |
 
 To release:
 

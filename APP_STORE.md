@@ -1,7 +1,6 @@
 # App Store notes (iOS)
 
-Working notes for the first App Store / TestFlight release. Nothing here has been done in App Store Connect yet; the
-Apple Developer account is not configured. Android's counterpart is [PLAY_STORE.md](PLAY_STORE.md).
+Working notes for the App Store and TestFlight releases (CI: see Releases and CI). Android's counterpart is [PLAY_STORE.md](PLAY_STORE.md).
 
 ## What exists
 
@@ -52,9 +51,10 @@ linked), for third-party advertising and analytics.
   use the IDFA when tracking is allowed.
 - Nothing else: no account, contacts, precise location, user content or diagnostics of our own. The app has no crash
   reporter; crash and diagnostic data come only from Google's ad SDK.
-- Tracking domains: `NSPrivacyTrackingDomains` is empty. The Google Mobile Ads SDK's manifest declares none and no Google
-  page documents any; listing guessed domains would make iOS block them when tracking is refused. Revisit if Apple or
-  Google publish a list.
+- Tracking in the manifest: `NSPrivacyTracking` and `NSPrivacyTrackingDomains` are left out, as in the Google Mobile Ads
+  SDK's own manifest. Apple rejects "tracking true" with an empty domain list (ITMS-91064, build 10301), and Google
+  documents no tracking domains; listing guessed ones would make iOS block them when tracking is refused. Tracking is
+  declared on the Device ID data type.
 
 ## Behaviour worth knowing for review
 
@@ -81,14 +81,69 @@ Everything is in the repo, in fastlane `deliver` layout:
   only. `npm run build && npm run screenshots:ios` regenerates them from the production web build (needs the network:
   `pkg browse` reads the plugin store); it is `e2e/store.screenshots.ts` with `STORE_PLATFORM=ios`. The PNGs have no alpha
   channel, as App Store Connect requires. iPad shots are included because the project targets iPhone and iPad.
-- Upload (a person or CI, with the App Store Connect API key; no lane submits for review):
+- Upload (a person, with the App Store Connect API key; the `ios production` lane does not upload them):
   `fastlane deliver --metadata_path fastlane/metadata/ios --screenshots_path fastlane/screenshots/ios --skip_binary_upload --force`
   (deliver does not submit for review unless `--submit_for_review` is passed; do not pass it).
 
+## Releases and CI
+
+| Event | Job | Result |
+| --- | --- | --- |
+| Merge into `develop` | `ios-testers` in `ci.yml` | Builds with `cap:sync:appstore-internal` (test ads, version tagged `internal`) and uploads to TestFlight; internal testers get it automatically |
+| Merge into `main` | `ios-production` in `release.yml` | Builds with `cap:sync:appstore` (real ad units), uploads, waits for processing, attaches the build to the version, sets the release type to "after approval" and submits for App Review |
+
+Pull requests run no iOS job (macOS minutes); the simulator build is `npm run ios:sim`. Both jobs run on `macos-latest` with
+the newest stable Xcode (`maxim-lobanov/setup-xcode`), share the concurrency group `app-store-upload` and never cancel a
+running upload.
+
+- **Build numbers**: the larger of the derived number (`1.3.0` becomes `10300`) and the latest TestFlight build of that
+  version plus one, so every upload is accepted and a production build always follows the internal ones.
+- **Skips**: `fastlane ios production` exits 0 without building when `package.json`'s version exists on the App Store in any
+  state other than editable (`PREPARE_FOR_SUBMISSION`, `READY_FOR_REVIEW`, `DEVELOPER_REJECTED`, `REJECTED`,
+  `METADATA_REJECTED`, `INVALID_BINARY`): waiting for review, in review, pending release, live, replaced and so on. A
+  rejected version is built and submitted again. `fastlane ios internal` skips when the version is live or gone, because
+  Apple takes no more builds for it. A rerun after an interrupted run reuses the open review submission.
+- **Submission**: through the App Store Connect API (create or reuse the `READY_FOR_REVIEW` review submission, add the
+  version, submit), without `deliver`. The version is created when missing. Listing text and screenshots are not uploaded;
+  only empty "What's New" texts of the version are filled from `fastlane/metadata/ios/<locale>/release_notes.txt`.
+  Export compliance comes from `ITSAppUsesNonExemptEncryption` in `Info.plist`; the advertising identifier (AdMob) is
+  declared in the App Privacy answers and `PrivacyInfo.xcprivacy`, which the API does not ask again at submission.
+- **Signing**: manual, with the Apple Distribution certificate and the profile `com.qodalis.cli AppStore` (team
+  `DU85NVSPY3`; cloud signing does not work with the API key's App Manager role). The lanes switch the `App` target to
+  manual signing for the archive and put `project.pbxproj` back afterwards, so development keeps automatic signing.
+  `scripts/ios-signing.sh` installs the certificate into a temporary keychain and the profile into both Xcode profile
+  folders; a final `if: always()` step removes them.
+
+Repository secrets (Settings, Secrets and variables, Actions); never print them:
+
+| Secret | Value |
+| --- | --- |
+| `APP_STORE_CONNECT_KEY_ID` | Key ID of the App Store Connect API key |
+| `APP_STORE_CONNECT_ISSUER_ID` | Issuer ID of the account |
+| `APP_STORE_CONNECT_KEY_P8` | The `.p8` file, base64 (`base64 -i AuthKey_XXXX.p8`) |
+| `IOS_DIST_CERT_P12` | The Apple Distribution certificate with its private key, as `.p12`, base64 |
+| `IOS_DIST_CERT_PASSWORD` | The `.p12` password (may be empty) |
+| `IOS_APPSTORE_PROFILE` | The App Store provisioning profile `com.qodalis.cli AppStore`, `.mobileprovision`, base64 |
+
+As on Android, a job fails with a clear message when a signing secret is missing. The profile expires after a year and
+when the certificate is revoked: renew both and update the two secrets.
+
+### Lanes from the command line
+
+`bundle install` once. Keep the API key at `~/.appstoreconnect/AuthKey_<key id>.p8` (or set
+`APP_STORE_CONNECT_KEY_FILE`) and export `APP_STORE_CONNECT_KEY_ID` and `APP_STORE_CONNECT_ISSUER_ID`. The build lanes
+also need the certificate in the login keychain and the profile installed.
+
+| Command | What it does |
+| --- | --- |
+| `bundle exec fastlane ios status` | TestFlight's latest build of this version, every App Store version with its state, the next build number |
+| `bundle exec fastlane ios internal` | Build with test ads and upload to TestFlight |
+| `bundle exec fastlane ios production` | Build with real ads, upload and submit for review (skips as described above). Talks to Apple: use it only on purpose |
+
+`npm run appstore:status`, `appstore:internal` and `appstore:production` call the same lanes.
+
 ## Later
 
-- CI: an `ios` job on a macOS runner (`ios:sync`, `xcodebuild archive`, fastlane `pilot` to TestFlight), mirroring the
-  Play internal-testing flow. Secrets: App Store Connect API key, signing certificate and profile (fastlane `match`).
 - Rename: the app name appears in the places listed in the task report; change them in one pass.
 
 ## App Review notes (draft)

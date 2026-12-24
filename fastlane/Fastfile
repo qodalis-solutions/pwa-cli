@@ -13,8 +13,14 @@
 # Listing text, images and release notes live in fastlane/metadata/android: text in one
 # folder per Play locale (en-US, de-DE, ...), images and release notes in en-US only (the
 # other languages show the English images).
-# iOS lanes (TestFlight, App Store) will go in a `platform :ios` block, with
-# their metadata in fastlane/metadata/ios.
+#
+# iOS (TestFlight and the App Store) has its own lanes: run them as `fastlane ios <lane>`.
+#   fastlane ios status                               TestFlight builds and App Store versions with their states
+#   fastlane ios internal                             build with test ads, upload to TestFlight (CI on develop)
+#   fastlane ios production                           build with real ads, upload, submit for review (CI on main)
+# They need an App Store Connect API key (see APP_STORE.md) and, to build, the distribution certificate and the
+# provisioning profile in the keychain. Listing text and screenshots are in fastlane/metadata/ios and
+# fastlane/screenshots/ios; no lane uploads them (use `fastlane deliver`, see APP_STORE.md).
 
 default_platform(:android)
 
@@ -176,5 +182,208 @@ platform :android do
   desc "Download the current store listing into fastlane/metadata"
   lane :pull_listing do
     download_from_play_store(metadata_path: "fastlane/metadata/android")
+  end
+end
+
+IOS_BUNDLE_ID = "com.qodalis.cli".freeze
+IOS_TEAM_ID = "DU85NVSPY3".freeze
+IOS_APP_ID = "6851739557".freeze # App Store Connect app id
+IOS_PROFILE = "com.qodalis.cli AppStore".freeze
+IOS_PROJECT = File.join(ROOT, "ios/App/App.xcodeproj")
+IOS_OUTPUT = File.join(ROOT, "build/ios")
+IOS_METADATA = File.join(ROOT, "fastlane/metadata/ios")
+
+# Versions in these states can still be changed and submitted; every other state means the version is
+# waiting for review, in review, waiting for release, live or gone, so nothing may be submitted for it.
+IOS_EDITABLE_STATES = %w[PREPARE_FOR_SUBMISSION READY_FOR_REVIEW DEVELOPER_REJECTED REJECTED METADATA_REJECTED INVALID_BINARY].freeze
+# Once a version is live (or was) its TestFlight train is closed: Apple refuses new builds for it.
+IOS_CLOSED_STATES = %w[READY_FOR_SALE READY_FOR_DISTRIBUTION PROCESSING_FOR_APP_STORE PROCESSING_FOR_DISTRIBUTION
+                       REPLACED_WITH_NEW_VERSION REMOVED_FROM_SALE DEVELOPER_REMOVED_FROM_SALE].freeze
+
+# The App Store Connect API key from the environment. CI sets APP_STORE_CONNECT_KEY_ID, _ISSUER_ID and
+# _KEY_P8 (the .p8 file, base64). On a Mac, set the first two and keep AuthKey_<key id>.p8 in
+# ~/.appstoreconnect (or point APP_STORE_CONNECT_KEY_FILE at it). Also lets Spaceship use the key.
+def ios_api_key
+  key_id = ENV["APP_STORE_CONNECT_KEY_ID"].to_s.strip
+  issuer_id = ENV["APP_STORE_CONNECT_ISSUER_ID"].to_s.strip
+  UI.user_error!("Set APP_STORE_CONNECT_KEY_ID and APP_STORE_CONNECT_ISSUER_ID; see APP_STORE.md") if key_id.empty? || issuer_id.empty?
+  content = ENV["APP_STORE_CONNECT_KEY_P8"].to_s.strip
+  if content.empty?
+    file = ENV["APP_STORE_CONNECT_KEY_FILE"] || File.expand_path("~/.appstoreconnect/AuthKey_#{key_id}.p8")
+    UI.user_error!("No App Store Connect key: set APP_STORE_CONNECT_KEY_P8 (base64) or put #{file} in place; see APP_STORE.md") unless File.exist?(file)
+    app_store_connect_api_key(key_id: key_id, issuer_id: issuer_id, key_filepath: file, set_spaceship_token: true)
+  else
+    app_store_connect_api_key(key_id: key_id, issuer_id: issuer_id, key_content: content, is_key_content_base64: true, set_spaceship_token: true)
+  end
+end
+
+def ios_app
+  Spaceship::ConnectAPI::App.get(app_id: IOS_APP_ID)
+end
+
+def ios_version_state(version)
+  version.app_version_state || version.app_store_state
+end
+
+# The App Store version record for package.json's version, or nil.
+def ios_store_version(app, version_string)
+  app.get_app_store_versions(filter: { platform: Spaceship::ConnectAPI::Platform::IOS }).find { |v| v.version_string == version_string }
+end
+
+# The build number for the next upload: the derived one (1.3.0 -> 10300), or one above the latest TestFlight
+# build of this version, so several builds of a version can go to testers.
+def ios_next_build_number
+  latest = latest_testflight_build_number(app_identifier: IOS_BUNDLE_ID, version: package_version, initial_build_number: 0, api_key: lane_context[SharedValues::APP_STORE_CONNECT_API_KEY]).to_i
+  [latest + 1, derived_version_code].max
+end
+
+# Builds the signed .ipa with the given npm sync script (it picks the ads and the version tag) and returns its path.
+# The project signs automatically for development; the archive signs manually with the distribution certificate and
+# the App Store profile instead. The project file is put back afterwards, so a local run leaves no changes behind.
+def build_ios(sync_script, build_number)
+  project_file = File.join(IOS_PROJECT, "project.pbxproj")
+  original = File.read(project_file)
+  FileUtils.rm_rf(IOS_OUTPUT)
+  sh("cd #{ROOT} && IOS_BUILD_NUMBER=#{build_number} npm run #{sync_script}")
+  update_code_signing_settings(
+    path: IOS_PROJECT,
+    use_automatic_signing: false,
+    team_id: IOS_TEAM_ID,
+    targets: ["App"],
+    build_configurations: ["Release"],
+    code_sign_identity: "Apple Distribution",
+    profile_name: IOS_PROFILE,
+    bundle_identifier: IOS_BUNDLE_ID,
+  )
+  build_app(
+    project: IOS_PROJECT,
+    scheme: "App",
+    configuration: "Release",
+    clean: true,
+    output_directory: IOS_OUTPUT,
+    output_name: "App.ipa",
+    export_options: {
+      method: "app-store-connect",
+      teamID: IOS_TEAM_ID,
+      signingStyle: "manual",
+      signingCertificate: "Apple Distribution",
+      provisioningProfiles: { IOS_BUNDLE_ID => IOS_PROFILE },
+    },
+  )
+  File.join(IOS_OUTPUT, "App.ipa")
+ensure
+  File.write(project_file, original) if original
+end
+
+# Uploads the .ipa to App Store Connect. Processing takes minutes; the lanes that need the build wait for it themselves.
+def upload_ios(ipa)
+  upload_to_testflight(
+    ipa: ipa,
+    api_key: lane_context[SharedValues::APP_STORE_CONNECT_API_KEY],
+    skip_waiting_for_build_processing: true,
+    uses_non_exempt_encryption: false,
+  )
+end
+
+# Waits until App Store Connect has processed the uploaded build and returns it.
+def wait_for_ios_build(app, build_number)
+  FastlaneCore::BuildWatcher.wait_for_build_processing_to_be_complete(
+    app_id: app.id,
+    platform: Spaceship::ConnectAPI::Platform::IOS,
+    app_version: package_version,
+    build_version: build_number.to_s,
+    poll_interval: 30,
+    timeout_duration: 45 * 60,
+    return_when_build_appears: false,
+    return_spaceship_testflight_build: false,
+    select_latest: true,
+  )
+end
+
+# A new version starts without "What's New" text; fill the empty ones from fastlane/metadata/ios/<locale>/release_notes.txt.
+# Nothing else of the listing is touched, and text that is already there stays.
+def fill_ios_release_notes(version)
+  version.get_app_store_version_localizations.each do |localization|
+    next unless localization.whats_new.to_s.strip.empty?
+    file = File.join(IOS_METADATA, localization.locale, "release_notes.txt")
+    next unless File.exist?(file)
+    notes = File.read(file).strip
+    localization.update(attributes: { whats_new: notes }) unless notes.empty?
+  end
+end
+
+# Submits the version for review: reuses the open (READY_FOR_REVIEW) submission or creates one, adds the version, submits.
+def submit_ios_version(app, version)
+  platform = Spaceship::ConnectAPI::Platform::IOS
+  # One submission per app can be in review at a time; those with no version in them do not count.
+  busy = app.get_in_progress_review_submissions(platform: platform).reject(&:items_only?)
+  UI.user_error!("A review submission is already in progress; cancel it in App Store Connect first") unless busy.empty?
+  submission = app.get_ready_review_submission(platform: platform, includes: "items") || app.create_review_submission(platform: platform)
+  # A submission left over from an interrupted run already holds the version.
+  submission.add_app_store_version_to_review_items(app_store_version_id: version.id) unless submission.includes_app_store_version?
+  # The version reaches READY_FOR_REVIEW a moment after it was added.
+  10.times do
+    break if ios_version_state(Spaceship::ConnectAPI::AppStoreVersion.get(app_store_version_id: version.id)) == "READY_FOR_REVIEW"
+    UI.message("Waiting for the version to become READY_FOR_REVIEW...")
+    sleep(15)
+  end
+  submission.submit_for_review
+end
+
+platform :ios do
+  desc "TestFlight builds and the App Store versions with their states"
+  lane :status do
+    ios_api_key
+    app = ios_app
+    versions = app.get_app_store_versions(filter: { platform: Spaceship::ConnectAPI::Platform::IOS })
+    versions.each { |v| UI.message("#{v.version_string.ljust(10)} #{ios_version_state(v)}") }
+    latest = latest_testflight_build_number(app_identifier: IOS_BUNDLE_ID, version: package_version, initial_build_number: 0, api_key: lane_context[SharedValues::APP_STORE_CONNECT_API_KEY]).to_i
+    UI.message("TestFlight #{package_version}: #{latest.zero? ? 'no build yet' : "latest build #{latest}"}")
+    UI.message("next upload: #{package_version} (#{ios_next_build_number})")
+  end
+
+  desc "Build with test ads and upload it to TestFlight (internal testers get it automatically)"
+  lane :internal do
+    ios_api_key
+    app = ios_app
+    existing = ios_store_version(app, package_version)
+    if existing && IOS_CLOSED_STATES.include?(ios_version_state(existing))
+      UI.important("#{package_version} is #{ios_version_state(existing)} on the App Store; TestFlight takes no more builds of it. Raise the version in package.json.")
+      next
+    end
+    # Testers get Google's sample ads and a version tagged "internal" (appstore-internal configuration).
+    build_number = ios_next_build_number
+    ipa = build_ios("cap:sync:appstore-internal", build_number)
+    upload_ios(ipa)
+    UI.success("Uploaded #{package_version} (#{build_number}) to TestFlight")
+  end
+
+  desc "Build with real ads, upload it and submit package.json's version for App Review (released after approval)"
+  lane :production do
+    ios_api_key
+    app = ios_app
+    version = package_version
+    existing = ios_store_version(app, version)
+    if existing && !IOS_EDITABLE_STATES.include?(ios_version_state(existing))
+      UI.success("#{version} is already #{ios_version_state(existing)} on the App Store: nothing to submit")
+      next
+    end
+    # The TestFlight build has test ads and an "internal" tag, so the App Store gets its own build of the same
+    # code (appstore configuration) with a new build number.
+    build_number = ios_next_build_number
+    ipa = build_ios("cap:sync:appstore", build_number)
+    upload_ios(ipa)
+    build = wait_for_ios_build(app, build_number)
+    UI.user_error!("Build #{build_number} did not reach VALID processing (#{build.processing_state})") unless build.processing_state == "VALID"
+    # Create the version when only older ones exist; an editable one (a rejected one too) is reused.
+    existing ||= Spaceship::ConnectAPI.post_app_store_version(
+      app_id: app.id,
+      attributes: { platform: Spaceship::ConnectAPI::Platform::IOS, versionString: version, releaseType: "AFTER_APPROVAL" },
+    ).to_models.first
+    existing.select_build(build_id: build.id)
+    existing.update(attributes: { releaseType: Spaceship::ConnectAPI::AppStoreVersion::ReleaseType::AFTER_APPROVAL })
+    fill_ios_release_notes(existing)
+    submit_ios_version(app, existing)
+    UI.success("Submitted #{version} (#{build_number}) for App Review; it is released after approval")
   end
 end
