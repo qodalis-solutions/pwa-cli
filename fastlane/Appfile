@@ -2,3 +2,8 @@
 # Override the key location with PLAY_JSON_KEY (CI keeps it in a secret).
 json_key_file(ENV.fetch("PLAY_JSON_KEY", File.expand_path("~/.android-keystores/qodalis-cli-play-publisher.json")))
 package_name("com.qodalis.cli")
+# App Store Connect (the iOS lanes sign in with an API key, see the Fastfile).
+for_platform :ios do
+  app_identifier("com.qodalis.cli")
+  team_id("DU85NVSPY3")
+end

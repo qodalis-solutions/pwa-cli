@@ -1,9 +1,11 @@
 name: Release
 
 # Pushes to main publish the PWA to GitHub Pages and rebuild the version testers
-# have (uploaded from develop by ci.yml) for Play production: the same code with
-# the real ad unit and no "internal" tag, under a new versionCode. Set the
-# PLAY_PRODUCTION_ROLLOUT variable (e.g. 0.2) for a staged rollout. See PLAY_STORE.md.
+# have (uploaded from develop by ci.yml) for Play production and the App Store: the
+# same code with the real ad units and no "internal" tag, under a new versionCode and
+# build number. The App Store version is submitted for review and released after
+# approval; it is skipped when that version is already submitted or live. Set the
+# PLAY_PRODUCTION_ROLLOUT variable (e.g. 0.2) for a staged rollout. See PLAY_STORE.md and APP_STORE.md.
 on:
   push:
     branches: [main]
@@ -56,7 +58,7 @@ jobs:
       - id: deploy
         uses: actions/deploy-pages@v4
 
-  # Each native platform gets its own production job (iOS: App Store, later).
+  # Each native platform gets its own production job.
   android-production:
     name: Build and upload to Play production
     needs: test
@@ -107,3 +109,52 @@ jobs:
           name: app-production-bundle
           path: android/app/build/outputs/bundle/release/app-release.aab
           retention-days: 30
+
+  ios-production:
+    name: Build and submit to the App Store
+    needs: test
+    runs-on: macos-latest
+    timeout-minutes: 90
+    concurrency:
+      group: app-store-upload
+      cancel-in-progress: false
+    environment:
+      name: app-store
+      url: https://apps.apple.com/app/id6851739557
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      # The runner image's newest stable Xcode (the project builds with Xcode 27).
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+      - run: npm ci
+      - name: Install signing certificate and profile
+        env:
+          IOS_DIST_CERT_P12: ${{ secrets.IOS_DIST_CERT_P12 }}
+          IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+          IOS_APPSTORE_PROFILE: ${{ secrets.IOS_APPSTORE_PROFILE }}
+        run: scripts/ios-signing.sh install
+      # Exits early, without building, when the version is already waiting for review, in review, waiting for release or live.
+      - name: Build, upload and submit for review
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+        run: bundle exec fastlane ios production
+      - name: Remove signing keychain and profile
+        if: always()
+        run: scripts/ios-signing.sh remove
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-store-ipa
+          path: build/ios/App.ipa
+          retention-days: 30
+          if-no-files-found: ignore

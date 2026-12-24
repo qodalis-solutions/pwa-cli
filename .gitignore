@@ -49,3 +49,6 @@ Thumbs.db
 # fastlane run output
 /fastlane/report.xml
 /fastlane/README.md
+
+# iOS archive and .ipa written by `fastlane ios internal|production`
+/build/
