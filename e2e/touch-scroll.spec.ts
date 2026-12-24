@@ -54,3 +54,41 @@ test.describe('touch scrolling', () => {
       .toBe(false);
   });
 });
+
+/** Sends the event the iOS app dispatches for a trackpad or mouse wheel (see TerminalViewController.swift). */
+const nativeScroll = (page: Page, dy: number) =>
+  page.evaluate((value) => {
+    const event = new Event('nativescroll');
+    Object.assign(event, { dy: value });
+    window.dispatchEvent(event);
+  }, dy);
+
+test.describe('native scroll events (trackpad and mouse wheel on iOS)', () => {
+  test('nativescroll scrolls towards older output and back down', async ({ page }) => {
+    await openTerminal(page);
+    await run(page, 'help');
+    expect(await rowsAboveBottom(page)).toBe(0);
+
+    for (let i = 0; i < 10; i++) {
+      await nativeScroll(page, 40);
+    }
+    await expect.poll(() => rowsAboveBottom(page)).toBeGreaterThan(5);
+
+    for (let i = 0; i < 40 && (await rowsAboveBottom(page)) > 0; i++) {
+      await nativeScroll(page, -60);
+    }
+    await expect.poll(() => rowsAboveBottom(page)).toBe(0);
+  });
+
+  test('ignores a value that is not a number', async ({ page }) => {
+    await openTerminal(page);
+    await run(page, 'help');
+    await nativeScroll(page, Number.NaN);
+    await page.evaluate(() => {
+      const event = new Event('nativescroll');
+      Object.assign(event, { dy: 'abc' });
+      window.dispatchEvent(event);
+    });
+    expect(await rowsAboveBottom(page)).toBe(0);
+  });
+});

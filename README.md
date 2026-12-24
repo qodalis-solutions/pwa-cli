@@ -123,6 +123,11 @@ Needs macOS with Xcode (27.3 was used) and an iOS simulator runtime (`xcodebuild
 uses **Swift Package Manager**, not CocoaPods: every Capacitor plugin in the app ships a `Package.swift`, so there is
 nothing else to install. No Apple account is needed to run in the simulator.
 
+Trackpad and mouse-wheel scrolling (iPad with a pointer, the app on a Mac as "Designed for iPad") sends neither touch nor
+`wheel` events to the web view, because the page never scrolls. `TerminalViewController.swift` catches it with a pan
+recognizer for scroll input only and dispatches the window event `nativescroll` (`dy` in points, positive towards older
+output); `src/app/touch-scroll.ts` scrolls the terminal with it.
+
 | Command | What it does |
 | --- | --- |
 | `npm run ios:sim` | Build, `cap sync`, build for the simulator without signing, install and launch on the booted (or first available) iPhone simulator |

@@ -10,6 +10,8 @@ const MIN_FLING = 0.15;
 const FRICTION = 0.997;
 /** Moves older than this are left out of the release speed. */
 const VELOCITY_WINDOW_MS = 100;
+/** A `nativescroll` this soon after a real `wheel` event is a duplicate and ignored. */
+const WHEEL_DEDUPE_MS = 150;
 /** How long after a scroll the keyboard stays held back. */
 const KEYBOARD_HOLD_MS = 400;
 
@@ -24,6 +26,14 @@ const KEYBOARD_HOLD_MS = 400;
  * with the keyboard closed marks the textarea inputmode=none until it is
  * known to be a tap. `paused` hands touches to the game boards, which read
  * swipes as arrow keys.
+ *
+ * A trackpad or mouse wheel sends no touch events, and the iOS web view sends no
+ * `wheel` events either because the page never scrolls. The iOS app
+ * (`TerminalViewController.swift`) therefore dispatches a `nativescroll` event
+ * on the window with `dy`, the points moved since the last event, positive
+ * towards older output like a finger dragging down. It is ignored while
+ * `paused` and for a moment after a real `wheel` event on the terminal, so a
+ * platform that sends both does not scroll twice.
  */
 export function enableTouchScroll(terminal: Terminal, paused: () => boolean): () => void {
   const element = terminal.element;
@@ -151,7 +161,22 @@ export function enableTouchScroll(terminal: Terminal, paused: () => boolean): ()
     }
   };
 
+  let lastWheel = -Infinity;
+  const onWheel = () => {
+    lastWheel = performance.now();
+  };
+  const onNativeScroll = (e: Event) => {
+    const dy = Number((e as Event & { dy?: unknown }).dy);
+    if (!Number.isFinite(dy) || paused() || performance.now() - lastWheel < WHEEL_DEDUPE_MS) {
+      return;
+    }
+    stopGlide();
+    scrollBy(dy);
+  };
+
   const options: AddEventListenerOptions = { passive: false, capture: true };
+  element.addEventListener('wheel', onWheel, { passive: true, capture: true });
+  window.addEventListener('nativescroll', onNativeScroll);
   element.addEventListener('touchstart', onStart, options);
   element.addEventListener('touchmove', onMove, options);
   element.addEventListener('touchend', onEnd, options);
@@ -159,6 +184,8 @@ export function enableTouchScroll(terminal: Terminal, paused: () => boolean): ()
   return () => {
     stopGlide();
     releaseKeyboard();
+    element.removeEventListener('wheel', onWheel, { capture: true });
+    window.removeEventListener('nativescroll', onNativeScroll);
     element.removeEventListener('touchstart', onStart, options);
     element.removeEventListener('touchmove', onMove, options);
     element.removeEventListener('touchend', onEnd, options);
