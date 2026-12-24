@@ -74,6 +74,9 @@ keyPassword=...
        | App activity → App interactions (app opens, commands run; ad interactions) | yes | yes (ads) | analytics, advertising, fraud prevention |
        | App info and performance → Crash logs, Diagnostics | yes (AdMob) | yes (ads) | advertising, fraud prevention, analytics |
 
+       Checked against the published Play page on 2026-12-24: it shows these four groups, collected and
+       shared. The App Store answers (APP_STORE.md) declare the same data in Apple's categories.
+
        Not processed ephemerally. Analytics is optional (`analytics off`); the ads data is required
        for ads but asked for with Google's consent message in the EEA, UK and Switzerland. Not
        collected: precise location, personal info, messages, files.
