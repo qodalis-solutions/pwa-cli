@@ -1,0 +1,7 @@
+Qodalis CLI is a terminal. No account or sign-in is needed.
+
+The `pkg add` command: the app includes a fixed set of commands. `pkg add <name>` lets the user install additional commands (command plugins) on request, for example `pkg add cron`. A plugin is a JavaScript file from the public npm registry, fetched from the npm CDNs (unpkg, jsDelivr) and run inside the app's web view JavaScript sandbox, the same sandbox as the built-in commands. A plugin is ordinary JavaScript in the web view, so it can do what the built-in commands can do: print to the terminal, make network requests, use the web view's local storage, and call the Capacitor plugins the app already includes (App, Device, Haptics, Keyboard, Network, Share, Splash Screen, Toast, AdMob and Firebase Analytics). The app has no native code of its own that is exposed to the web view, and a plugin cannot add any or change the app's binary. The app loads its pages from the bundle, not from a server. The user starts every install by typing the command; nothing is installed automatically. `pkg browse` lists the available plugins and `pkg remove <name>` removes one.
+
+To try it: open the app, type `pkg add cron`, press Return, then run `cron` to see the new command. `pkg browse` lists the other plugins.
+
+Ads: a banner and an occasional full-screen ad from Google AdMob. On first launch Google's consent message may appear, then Apple's tracking prompt. Both can be refused and the app works the same. `privacy choices` reopens the consent message; `analytics off` turns usage statistics off.

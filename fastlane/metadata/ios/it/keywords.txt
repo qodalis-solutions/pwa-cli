@@ -1,0 +1,1 @@
+riga di comando,shell,sviluppatore,strumenti,nano,editor,codice qr,giochi,2048,hash,base64

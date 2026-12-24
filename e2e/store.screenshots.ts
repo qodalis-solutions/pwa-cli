@@ -13,15 +13,29 @@ import { focusTerminal, openTerminal, run, tapKey, terminalLines, terminalText }
  *   featureGraphic.png          1024x500 feature graphic
  * and copies the phone screenshots into public/screenshots for the web manifest.
  * pkg browse searches the npm registry, so the run needs the network.
+ *
+ * With STORE_PLATFORM=ios (`npm run screenshots:ios`) it writes the App Store screenshots instead, in
+ * fastlane's deliver layout, English only, from the same scenes:
+ *   fastlane/screenshots/ios/en-US/iphone69-<n>.png   1320x2868 (iPhone 6.9", viewport 440x956 at 3x)
+ *   fastlane/screenshots/ios/en-US/ipad13-<n>.png     2064x2752 (iPad 13", viewport 1032x1376 at 2x)
  */
 
+const IOS = process.env['STORE_PLATFORM'] === 'ios';
 const IMAGES = 'fastlane/metadata/android/en-US/images';
+const IOS_IMAGES = 'fastlane/screenshots/ios/en-US';
+const IOS_USER_AGENT =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 
-const DEVICES = [
-  { folder: 'phoneScreenshots', viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5, copyToPublic: true },
-  { folder: 'sevenInchScreenshots', viewport: { width: 600, height: 960 }, deviceScaleFactor: 2, copyToPublic: false },
-  { folder: 'tenInchScreenshots', viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, copyToPublic: false },
-];
+const DEVICES = IOS
+  ? [
+      { folder: 'iphone69', viewport: { width: 440, height: 956 }, deviceScaleFactor: 3, copyToPublic: false },
+      { folder: 'ipad13', viewport: { width: 1032, height: 1376 }, deviceScaleFactor: 2, copyToPublic: false },
+    ]
+  : [
+      { folder: 'phoneScreenshots', viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5, copyToPublic: true },
+      { folder: 'sevenInchScreenshots', viewport: { width: 600, height: 960 }, deviceScaleFactor: 2, copyToPublic: false },
+      { folder: 'tenInchScreenshots', viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, copyToPublic: false },
+    ];
 
 /** Clears the screen without adding to the history (Ctrl+L). */
 async function clearScreen(page: Page): Promise<void> {
@@ -85,7 +99,7 @@ const shots: { name: string; locale?: string; expect?: RegExp[]; script: (page: 
   },
   {
     name: 'tools',
-    expect: [/^[0-9a-f]{8}-[0-9a-f]{4}-/m, /Generated Password/, /^29 30/m, /qr-code\.png/],
+    expect: [/^[0-9a-f]{8}-[0-9a-f]{4}-/m, /Generated Password/, /Su Mo Tu We Th Fr Sa/, /qr-code\.png/],
     script: async (page) => {
       await clearScreen(page);
       await run(page, 'string upper hello world');
@@ -139,14 +153,14 @@ const shots: { name: string; locale?: string; expect?: RegExp[]; script: (page: 
   },
   {
     name: 'packages',
-    expect: [/Available packages/],
+    expect: [/Plugins in the plugin store/],
     script: async (page) => {
       await clearScreen(page);
       // The registry search can take a while.
       await run(page, 'pkg browse', { wait: false });
       await expect
         .poll(() => terminalLines(page), { timeout: 40_000 })
-        .toContainEqual(expect.stringMatching(/Available packages/));
+        .toContainEqual(expect.stringMatching(/Plugins in the plugin store/));
       await scrollToCommand(page, 'pkg browse');
     },
   },
@@ -179,9 +193,17 @@ const shots: { name: string; locale?: string; expect?: RegExp[]; script: (page: 
 for (const device of DEVICES) {
   test.describe(device.folder, () => {
     test.describe.configure({ retries: 3 });
-    test.use({ viewport: device.viewport, deviceScaleFactor: device.deviceScaleFactor, isMobile: true, hasTouch: true });
+    test.use({
+      viewport: device.viewport,
+      deviceScaleFactor: device.deviceScaleFactor,
+      isMobile: true,
+      hasTouch: true,
+      ...(IOS ? { userAgent: IOS_USER_AGENT } : {}),
+    });
 
     shots.forEach((shot, index) => {
+      // The App Store set is English only: the localized scene is left out.
+      if (IOS && shot.locale) return;
       test.describe(shot.name, () => {
         if (shot.locale) test.use({ locale: shot.locale });
 
@@ -193,6 +215,12 @@ for (const device of DEVICES) {
           // Guards against lost output (see the note above `shots`).
           const screen = (await visibleRows(page)).join('\n');
           for (const pattern of shot.expect ?? []) expect(screen).toMatch(pattern);
+          if (IOS) {
+            // Numbered without gaps, so deliver uploads them in this order.
+            const n = shots.filter((s) => !s.locale).indexOf(shot) + 1;
+            await page.screenshot({ path: `${IOS_IMAGES}/${device.folder}-${n}.png` });
+            return;
+          }
           await page.screenshot({ path: `${IMAGES}/${device.folder}/${index + 1}.png` });
           if (device.copyToPublic) await page.screenshot({ path: `public/screenshots/phone-${index + 1}.png` });
         });
@@ -202,6 +230,7 @@ for (const device of DEVICES) {
 }
 
 test('feature-graphic', async ({ page }) => {
+  test.skip(IOS, 'Google Play only');
   const icon = readFileSync('resources/icon.svg').toString('base64');
   await page.setViewportSize({ width: 1024, height: 500 });
   await page.setContent(`

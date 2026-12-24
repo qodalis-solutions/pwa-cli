@@ -32,7 +32,7 @@ Apple Developer account is not configured. Android's counterpart is [PLAY_STORE.
 | `GoogleService-Info.plist` | `ios/App/App/` (a build phase copies it into the app when it exists; Firebase is not started without it) | Firebase: add an iOS app with bundle ID `com.qodalis.cli` |
 | SKAdNetwork list | `SKAdNetworkItems` in `Info.plist`: the 50 ids of https://developers.google.com/admob/ios/3p-skadnetworks (page dated 30 January 2026); refresh before each release | Google |
 | Privacy policy | `public/privacy.html` covers iOS (24 December 2026); keep web-cli `apps/docs/src/static/privacy` in sync | us |
-| Listing text, screenshots (6.9" and 13" iPad), review notes | to create, `fastlane/metadata/ios` | us |
+| Listing text, screenshots (6.9" and 13" iPad), review notes | done, see Listing below (`fastlane/metadata/ios`, `fastlane/screenshots/ios`); contact name, phone and email for App Review are still to fill | us |
 
 ## Privacy answers (App Store Connect)
 
@@ -60,6 +60,26 @@ Apple Developer account is not configured. Android's counterpart is [PLAY_STORE.
   `pkg add` off on iOS.
 - Ads: a banner after one minute and a full-screen ad between commands, with the same timing rules as Android
   (`src/app/ads.ts`).
+
+## Listing
+
+Everything is in the repo, in fastlane `deliver` layout:
+
+- Texts: `fastlane/metadata/ios/<locale>/` (`name`, `subtitle`, `description`, `keywords`, `promotional_text`,
+  `release_notes`, `support_url`, `marketing_url`, `privacy_url`) for 16 locales (en-US, de-DE, es-ES, fr-FR, it, ja, ko,
+  pl, pt-BR, pt-PT, ro, ru, tr, uk, zh-Hans, zh-Hant), adapted from the Play listing: no Android wording, no "coming soon"
+  games, no prices. Limits: name and subtitle 30, keywords 100, promotional text 170, description 4000 characters.
+  Non-localized: `copyright.txt`, `primary_category.txt` (DEVELOPER_TOOLS), `secondary_category.txt` (UTILITIES).
+- App Review: `fastlane/metadata/ios/review_information/notes.txt` (from the draft below). The contact first and last
+  name, phone and email files are left out: a person adds them (`first_name.txt`, `last_name.txt`, `phone_number.txt`,
+  `email_address.txt`).
+- Screenshots: `fastlane/screenshots/ios/en-US/` (`iphone69-1..7.png` 1320x2868, `ipad13-1..7.png` 2064x2752), English
+  only. `npm run build && npm run screenshots:ios` regenerates them from the production web build (needs the network:
+  `pkg browse` reads the plugin store); it is `e2e/store.screenshots.ts` with `STORE_PLATFORM=ios`. The PNGs have no alpha
+  channel, as App Store Connect requires. iPad shots are included because the project targets iPhone and iPad.
+- Upload (a person or CI, with the App Store Connect API key; no lane submits for review):
+  `fastlane deliver --metadata_path fastlane/metadata/ios --screenshots_path fastlane/screenshots/ios --skip_binary_upload --force`
+  (deliver does not submit for review unless `--submit_for_review` is passed; do not pass it).
 
 ## Later
 

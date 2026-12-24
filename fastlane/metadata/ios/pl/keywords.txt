@@ -1,0 +1,1 @@
+wiersz poleceń,shell,programista,narzędzia,nano,edytor,kod qr,gry,2048,hash,base64,json,regex
