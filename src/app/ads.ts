@@ -1,13 +1,18 @@
 import type { AdMobPlugin } from '@capacitor-community/admob';
 
 /**
- * Ads, Android app only: one adaptive AdMob banner at the top of the screen,
+ * Ads, Android and iOS apps only: one adaptive AdMob banner at the top of the screen,
  * below the status bar (the bottom has the extra keys and the keyboard, where
  * a banner invites accidental taps), and now and then a full-screen ad between
  * commands (see commandRun). Google's consent message (UMP) comes
  * first; without a consent decision no ad is requested. The banner hides
  * while a full-screen command (a game, nano) runs. The web app loads none of
- * this: the plugin is imported only on Android.
+ * this: the plugin is imported only in the apps.
+ *
+ * iOS differs in one step: after Google's consent message and before any ad
+ * request the app asks for App Tracking Transparency (Apple's "Allow tracking"
+ * prompt, `trackingPrompt` below). The banner and full-screen timing rules are
+ * the same on both platforms.
  */
 
 /** The parts of the AdMob plugin the app uses. */
@@ -24,6 +29,7 @@ export type AdMobApi = Pick<
   | 'prepareInterstitial'
   | 'showInterstitial'
   | 'addListener'
+  | 'requestTrackingAuthorization'
 >;
 
 /** The banner's height in CSS pixels; the shell leaves that much room above the terminal. */
@@ -61,6 +67,12 @@ export interface AdUnits {
   interstitial: string;
 }
 
+/** Per-platform behaviour of the ads, set by the shell (native/ads-native.ts). */
+export interface AdsOptions {
+  /** Ask for App Tracking Transparency after consent and before the first ad request (iOS). */
+  trackingPrompt?: boolean;
+}
+
 export class Ads {
   private admob?: AdMobApi;
   private initialization?: Promise<void>;
@@ -95,6 +107,7 @@ export class Ads {
     private readonly load: () => Promise<{ AdMob: AdMobApi } | undefined>,
     private readonly root: { style: { setProperty(name: string, value: string): void } },
     private readonly units: AdUnits,
+    private readonly options: AdsOptions = {},
     private readonly clock: AdsClock = realClock,
   ) {
     this.lastFullScreen = clock.now() - INTERSTITIAL_GAP_MS + INTERSTITIAL_FIRST_MS;
@@ -187,6 +200,7 @@ export class Ads {
     await this.admob.showPrivacyOptionsForm();
     await this.readConsent();
     if (this.canRequestAds) {
+      await this.requestTracking();
       await this.start();
     }
     await this.sync();
@@ -216,9 +230,22 @@ export class Ads {
       this.canRequestAds = false;
     }
     if (this.canRequestAds) {
+      await this.requestTracking();
       await this.start();
     }
     await this.sync();
+  }
+
+  /** iOS: the "Allow tracking" prompt; the answer only changes whether ads may use the advertising ID. */
+  private async requestTracking(): Promise<void> {
+    if (!this.options.trackingPrompt) {
+      return;
+    }
+    try {
+      await this.admob!.requestTrackingAuthorization();
+    } catch (e) {
+      console.error('Tracking authorization failed', e);
+    }
   }
 
   private async readConsent(): Promise<void> {

@@ -34,7 +34,7 @@ import { yesnoModule } from '@qodalis/cli-yesno';
 
 import { analyticsModule } from './analytics';
 import { deviceModule } from './device-commands';
-import { adsModule } from './native/ads-android';
+import { adsModule } from './native/ads-native';
 import { appModule } from './privacy-command';
 
 /**

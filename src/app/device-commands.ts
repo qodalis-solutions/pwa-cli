@@ -39,6 +39,14 @@ export function versionLabel(version: string, build: string): string {
   return `${version} (${build})${BUILD_CHANNEL ? ` · ${BUILD_CHANNEL}` : ''}`;
 }
 
+/** The operating system as people write it: `iOS 27.3`, `Android 14` (Capacitor reports `ios`, `android`, `mac`, `windows`). */
+export function systemLabel(operatingSystem: string, osVersion: string): string {
+  const names: Record<string, string> = { ios: 'iOS', android: 'Android', mac: 'macOS', windows: 'Windows' };
+  const name = names[operatingSystem] ?? operatingSystem;
+  // Browsers report osVersion with the system name already in it ("Android 14")
+  return osVersion.toLowerCase().includes(operatingSystem.toLowerCase()) ? osVersion : `${name} ${osVersion}`.trim();
+}
+
 /** `device`: model, system and app version. */
 export class DeviceCommandProcessor implements ICliCommandProcessor {
   command = 'device';
@@ -49,8 +57,7 @@ export class DeviceCommandProcessor implements ICliCommandProcessor {
     const info = await Device.getInfo();
     const entries: [string, string][] = [
       ['Model', [info.manufacturer, info.model].filter((v) => v && v !== 'unknown').join(' ') || info.model],
-      // Browsers report osVersion with the system name already in it ("Android 14")
-      ['System', info.osVersion.toLowerCase().includes(info.operatingSystem) ? info.osVersion : `${info.operatingSystem} ${info.osVersion}`.trim()],
+      ['System', systemLabel(info.operatingSystem, info.osVersion)],
       ['Platform', info.platform],
       ['WebView', info.webViewVersion],
     ];

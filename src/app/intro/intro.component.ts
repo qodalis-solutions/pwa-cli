@@ -103,217 +103,217 @@ const SWIPE_PX = 50;
     </section>
   `,
   styles: `
-    :host
-      --intro-bg: #0b0e13
-      --intro-fg: #e6edf3
-      --intro-muted: #9aa6b2
-      --intro-card: #151a21
-      --intro-border: #2a313b
-      --intro-accent: #5aa9f0
-      --intro-accent-fg: #06121f
-      position: fixed
-      inset: 0
-      z-index: 20
-      display: flex
-      justify-content: center
-      box-sizing: border-box
-      padding: var(--inset-top) var(--inset-right) var(--inset-bottom) var(--inset-left)
-      background: var(--intro-bg)
-      color: var(--intro-fg)
-      font: 400 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
-      color-scheme: dark
+:host
+  --intro-bg: #0b0e13
+  --intro-fg: #e6edf3
+  --intro-muted: #9aa6b2
+  --intro-card: #151a21
+  --intro-border: #2a313b
+  --intro-accent: #5aa9f0
+  --intro-accent-fg: #06121f
+  position: fixed
+  inset: 0
+  z-index: 20
+  display: flex
+  justify-content: center
+  box-sizing: border-box
+  padding: var(--inset-top) var(--inset-right) var(--inset-bottom) var(--inset-left)
+  background: var(--intro-bg)
+  color: var(--intro-fg)
+  font: 400 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
+  color-scheme: dark
 
-    @media (prefers-color-scheme: light)
-      :host
-        --intro-bg: #f6f8fa
-        --intro-fg: #1b1f24
-        --intro-muted: #57606a
-        --intro-card: #fff
-        --intro-border: #d0d7de
-        --intro-accent: #0969da
-        --intro-accent-fg: #fff
-        color-scheme: light
+@media (prefers-color-scheme: light)
+  :host
+    --intro-bg: #f6f8fa
+    --intro-fg: #1b1f24
+    --intro-muted: #57606a
+    --intro-card: #fff
+    --intro-border: #d0d7de
+    --intro-accent: #0969da
+    --intro-accent-fg: #fff
+    color-scheme: light
 
-    .intro
-      display: flex
-      flex-direction: column
-      width: 100%
-      max-width: 560px
-      height: 100%
-      outline: none
+.intro
+  display: flex
+  flex-direction: column
+  width: 100%
+  max-width: 560px
+  height: 100%
+  outline: none
 
-    header
-      display: flex
-      justify-content: flex-end
-      min-height: 48px
-      padding: 4px 8px 0
+header
+  display: flex
+  justify-content: flex-end
+  min-height: 48px
+  padding: 4px 8px 0
 
-    // Slides move by transform only; the viewport is never scrolled (see the scroll handler).
-    .viewport
-      flex: 1 1 auto
-      min-height: 0
-      overflow: hidden
-      touch-action: pan-y
+// Slides move by transform only; the viewport is never scrolled (see the scroll handler).
+.viewport
+  flex: 1 1 auto
+  min-height: 0
+  overflow: hidden
+  touch-action: pan-y
 
-    .track
-      display: flex
-      height: 100%
-      transition: transform 280ms ease
+.track
+  display: flex
+  height: 100%
+  transition: transform 280ms ease
 
-    .track.dragging
-      transition: none
+.track.dragging
+  transition: none
 
-    .slide
-      flex: 0 0 100%
-      box-sizing: border-box
-      display: flex
-      flex-direction: column
-      justify-content: center
-      gap: 20px
-      padding: 8px 24px
-      overflow-y: auto
+.slide
+  flex: 0 0 100%
+  box-sizing: border-box
+  display: flex
+  flex-direction: column
+  justify-content: center
+  gap: 20px
+  padding: 8px 24px
+  overflow-y: auto
 
-    .art
-      display: flex
-      justify-content: center
-      min-height: 0
+.art
+  display: flex
+  justify-content: center
+  min-height: 0
 
-    // Screenshots of the terminal at phone width (392 CSS pixels at 2x), never upscaled
-    img
-      display: block
-      width: auto
-      height: auto
-      max-width: min(100%, 392px)
-      max-height: 40dvh
-      border: 1px solid var(--intro-border)
-      border-radius: 10px
-      background: #0b0d16
-      user-select: none
-      -webkit-user-drag: none
+// Screenshots of the terminal at phone width (392 CSS pixels at 2x), never upscaled
+img
+  display: block
+  width: auto
+  height: auto
+  max-width: min(100%, 392px)
+  max-height: 40dvh
+  border: 1px solid var(--intro-border)
+  border-radius: 10px
+  background: #0b0d16
+  user-select: none
+  -webkit-user-drag: none
 
-    .copy
-      display: flex
-      flex-direction: column
-      align-items: center
-      text-align: center
+.copy
+  display: flex
+  flex-direction: column
+  align-items: center
+  text-align: center
 
-    h2
-      margin: 0 0 8px
-      font-size: 24px
-      line-height: 1.2
+h2
+  margin: 0 0 8px
+  font-size: 24px
+  line-height: 1.2
 
-    p
-      margin: 0 0 16px
-      max-width: 34em
-      color: var(--intro-muted)
+p
+  margin: 0 0 16px
+  max-width: 34em
+  color: var(--intro-muted)
 
-    button
-      font: inherit
-      cursor: pointer
-      -webkit-tap-highlight-color: transparent
+button
+  font: inherit
+  cursor: pointer
+  -webkit-tap-highlight-color: transparent
 
-    button:focus-visible
-      outline: 2px solid var(--intro-accent)
-      outline-offset: 2px
+button:focus-visible
+  outline: 2px solid var(--intro-accent)
+  outline-offset: 2px
 
-    .skip
-      min-height: 44px
-      padding: 0 12px
-      border: 0
-      background: none
-      color: var(--intro-muted)
+.skip
+  min-height: 44px
+  padding: 0 12px
+  border: 0
+  background: none
+  color: var(--intro-muted)
 
-    .try
-      min-height: 44px
-      padding: 8px 16px
-      border: 1px solid var(--intro-border)
-      border-radius: 22px
-      background: var(--intro-card)
-      color: var(--intro-fg)
+.try
+  min-height: 44px
+  padding: 8px 16px
+  border: 1px solid var(--intro-border)
+  border-radius: 22px
+  background: var(--intro-card)
+  color: var(--intro-fg)
 
-    .try code
-      font: 600 14px ui-monospace, 'SF Mono', Menlo, 'Roboto Mono', monospace
-      color: var(--intro-accent)
+.try code
+  font: 600 14px ui-monospace, 'SF Mono', Menlo, 'Roboto Mono', monospace
+  color: var(--intro-accent)
 
-    footer
-      display: flex
-      align-items: center
-      justify-content: space-between
-      gap: 12px
-      padding: 12px 24px 20px
+footer
+  display: flex
+  align-items: center
+  justify-content: space-between
+  gap: 12px
+  padding: 12px 24px 20px
 
-    .dots
-      display: flex
+.dots
+  display: flex
 
-    // A small dot in a touch-sized button
-    .dot
-      width: 28px
-      height: 44px
-      padding: 0
-      border: 0
-      background: none
+// A small dot in a touch-sized button
+.dot
+  width: 28px
+  height: 44px
+  padding: 0
+  border: 0
+  background: none
 
-    .dot::before
-      content: ''
-      display: block
-      width: 8px
-      height: 8px
-      margin: auto
-      border-radius: 50%
-      background: var(--intro-border)
-      transition: width 200ms ease
+.dot::before
+  content: ''
+  display: block
+  width: 8px
+  height: 8px
+  margin: auto
+  border-radius: 50%
+  background: var(--intro-border)
+  transition: width 200ms ease
 
-    .dot.active::before
-      width: 20px
-      border-radius: 4px
-      background: var(--intro-accent)
+.dot.active::before
+  width: 20px
+  border-radius: 4px
+  background: var(--intro-accent)
 
-    .next
-      min-width: 120px
-      min-height: 48px
-      padding: 0 20px
-      border: 0
-      border-radius: 24px
-      background: var(--intro-accent)
-      color: var(--intro-accent-fg)
-      font-weight: 600
+.next
+  min-width: 120px
+  min-height: 48px
+  padding: 0 20px
+  border: 0
+  border-radius: 24px
+  background: var(--intro-accent)
+  color: var(--intro-accent-fg)
+  font-weight: 600
 
-    .sr-only
-      position: absolute
-      width: 1px
-      height: 1px
-      margin: -1px
-      overflow: hidden
-      clip-path: inset(50%)
-      white-space: nowrap
+.sr-only
+  position: absolute
+  width: 1px
+  height: 1px
+  margin: -1px
+  overflow: hidden
+  clip-path: inset(50%)
+  white-space: nowrap
 
-    // Phones on their side: the picture beside the words
-    @media (orientation: landscape) and (max-height: 520px)
-      header
-        min-height: 0
-        position: absolute
-        top: calc(var(--inset-top) + 4px)
-        right: calc(var(--inset-right) + 8px)
-        z-index: 1
-      .intro
-        max-width: 900px
-      .slide
-        flex-direction: row
-        align-items: center
-        gap: 24px
-      .art, .copy
-        flex: 1 1 50%
-        min-width: 0
-      img
-        max-height: calc(100dvh - var(--inset-top) - var(--inset-bottom) - 100px)
-      h2
-        font-size: 20px
-      footer
-        padding: 4px 24px 8px
+// Phones on their side: the picture beside the words
+@media (orientation: landscape) and (max-height: 520px)
+  header
+    min-height: 0
+    position: absolute
+    top: calc(var(--inset-top) + 4px)
+    right: calc(var(--inset-right) + 8px)
+    z-index: 1
+  .intro
+    max-width: 900px
+  .slide
+    flex-direction: row
+    align-items: center
+    gap: 24px
+  .art, .copy
+    flex: 1 1 50%
+    min-width: 0
+  img
+    max-height: calc(100dvh - var(--inset-top) - var(--inset-bottom) - 100px)
+  h2
+    font-size: 20px
+  footer
+    padding: 4px 24px 8px
 
-    @media (prefers-reduced-motion: reduce)
-      .track, .dot::before
-        transition: none
+@media (prefers-reduced-motion: reduce)
+  .track, .dot::before
+    transition: none
   `,
 })
 export class IntroComponent {

@@ -6,6 +6,7 @@
 //   public/icons/*, public/favicon.ico   PWA icons (any + maskable), apple-touch-icon
 //   android/app/src/main/res             launcher icons (legacy, round, adaptive) and splash
 //   fastlane/.../icon.png                Google Play listing icon (512x512)
+//   ios/App/App/Assets.xcassets          App Store icon (1024x1024, no alpha) and the launch image
 // Run with `npm run assets` after changing an SVG.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -98,3 +99,16 @@ await save(join(RES, 'drawable/splash.png'), await sharp({ create: { width: 1080
 
 // Play Console listing icon: 512x512, full bleed, no transparency (Play applies its own mask).
 await save('fastlane/metadata/android/en-US/images/icon.png', await sharp(await render(ICON, 512)).flatten({ background: SPLASH_BG }).png().toBuffer());
+
+// iOS: the App Store icon is 1024x1024, full bleed and without an alpha channel (iOS applies the
+// rounded mask itself). The launch screen (LaunchScreen.storyboard, aspect fill) shows a square
+// image: the icon small in the middle of the brand navy, as on Android.
+const IOS_ASSETS = 'ios/App/App/Assets.xcassets';
+await save(join(IOS_ASSETS, 'AppIcon.appiconset/AppIcon-512@2x.png'),
+  await sharp(await render(ICON, 1024)).flatten({ background: SPLASH_BG }).removeAlpha().png().toBuffer());
+const iosSplash = await sharp({ create: { width: 2732, height: 2732, channels: 4, background: SPLASH_BG } })
+  .composite([{ input: await shaped(760, 760, squircle), gravity: 'center' }]).removeAlpha().png().toBuffer();
+// The same image for every scale (the asset catalog wants three files).
+for (const name of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png']) {
+  await save(join(IOS_ASSETS, 'Splash.imageset', name), iosSplash);
+}

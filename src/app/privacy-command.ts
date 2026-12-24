@@ -7,8 +7,8 @@ import {
 } from '@qodalis/cli-core';
 
 import { IntroCommandProcessor } from './intro/intro';
-import { ads } from './native/ads-android';
-import { platform } from './native/native-shell';
+import { ads } from './native/ads-native';
+import { isIos, isMobileApp, platformLabel } from './native/native-shell';
 
 /** The published policy; Google Play requires the app to link to it. */
 export const PRIVACY_POLICY_URL = 'https://cli.qodalis.com/privacy/';
@@ -43,10 +43,10 @@ export class PrivacyCommandProcessor implements ICliCommandProcessor {
       window.open(PRIVACY_POLICY_URL, '_blank');
     }
     writer.writeln(writer.wrapInColor('Privacy policy', CliForegroundColor.Cyan));
-    writer.writeln('• The Android app sends usage statistics: app use and');
+    writer.writeln(`• The ${platformLabel} app sends usage statistics: app use and`);
     writer.writeln('  command names, never arguments, output or files.');
     writer.writeln(`  Turn them off with ${writer.wrapInColor('analytics off', CliForegroundColor.Cyan)}. The web app sends none.`);
-    writer.writeln('• The Android app shows a Google AdMob banner. Google may use the advertising ID');
+    writer.writeln(`• The ${platformLabel} app shows a Google AdMob banner. Google may use the advertising ID`);
     writer.writeln('  and approximate location (from the IP) to show and measure ads; in the EEA, UK');
     writer.writeln('  and Switzerland it asks for your consent first. The web app has no ads.');
     if (ads.privacyOptionsRequired) {
@@ -54,7 +54,7 @@ export class PrivacyCommandProcessor implements ICliCommandProcessor {
     }
     writer.writeln('• No online accounts; nothing else tracks you.');
     writer.writeln('• Your user account, history, settings, files and to-dos stay on this device');
-    writer.writeln('  (and in your Android backup, if you use one); passwords are stored only as a hash.');
+    writer.writeln(`  (and in your ${isIos ? 'iCloud or iTunes' : 'Android'} backup, if you use one); passwords are stored only as a hash.`);
     writer.writeln('• Apart from ads and analytics, the network is used only by commands you run');
     writer.writeln('  (curl, wget, speed-test).');
     writer.writeln('• The keyboard is asked not to learn what you type.');
@@ -67,7 +67,7 @@ export class PrivacyCommandProcessor implements ICliCommandProcessor {
 
   private async showChoices(context: ICliExecutionContext): Promise<void> {
     const { writer } = context;
-    if (platform !== 'android') {
+    if (!isMobileApp) {
       writer.writeln('The web app shows no ads, so there is no ad consent to change.');
       return;
     }

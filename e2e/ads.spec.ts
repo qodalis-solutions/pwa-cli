@@ -77,7 +77,7 @@ function clock() {
 /** Ads with a fake clock, initialized; the banner's delay not yet passed. */
 async function startAds(admob: AdMobApi, element = root()) {
   const time = clock();
-  const ads = new Ads(async () => ({ AdMob: admob }), element, UNITS, time);
+  const ads = new Ads(async () => ({ AdMob: admob }), element, UNITS, {}, time);
   await ads.init();
   return { ads, time, element };
 }

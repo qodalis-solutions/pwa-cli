@@ -26,8 +26,8 @@ import { StickyModifier } from './extra-keys/sticky-modifier';
 import { CommandControls, commandPad, CommandPad, swipeKey } from './command-keys/command-keys';
 import { deviceIntroLocale, introRequest, introSeen, markIntroSeen } from './intro/intro';
 import { IntroComponent } from './intro/intro.component';
-import { ads } from './native/ads-android';
-import { hideSplash, initNativeShell, platform } from './native/native-shell';
+import { ads } from './native/ads-native';
+import { disableTextAssist, hideSplash, initNativeShell, isAndroid, isIos, isMobileApp } from './native/native-shell';
 import { enableTouchScroll } from './touch-scroll';
 import { hasTouchKeyboard, trackVisualViewport, watchTouchKeyboard } from './viewport';
 
@@ -82,10 +82,13 @@ export class AppComponent {
 
   constructor() {
     const destroyRef = this.destroyRef;
-    if (platform === 'android') {
+    if (isAndroid) {
       // The WebView itself shrinks above the keyboard (adjustResize); see styles.sass.
       document.documentElement.classList.add('android');
     } else {
+      if (isIos) {
+        document.documentElement.classList.add('ios');
+      }
       destroyRef.onDestroy(trackVisualViewport());
     }
     destroyRef.onDestroy(watchTouchKeyboard((touch) => this.showKeys.set(touch)));
@@ -129,6 +132,7 @@ export class AppComponent {
   onEngineReady(engine: CliEngine): void {
     applyDeviceLanguage(engine);
     const terminal = engine.getTerminal();
+    disableTextAssist(terminal.textarea);
     this.destroyRef.onDestroy(this.applyCtrlToKeyboard(terminal));
     this.destroyRef.onDestroy(enableTouchScroll(terminal, () => this.playing()));
     // Full-screen commands run as the context processor; their keys replace the extra keys.
@@ -140,8 +144,8 @@ export class AppComponent {
     (window as unknown as { qodalisCli?: CliEngine }).qodalisCli = engine;
     this.engine = engine;
     // The consent message and the banner come once the terminal is on screen
-    // and the introduction has closed (Android only).
-    if (platform === 'android') {
+    // and the introduction has closed (Android and iOS apps only).
+    if (isMobileApp) {
       if (introRequest()) {
         this.adsPending = true;
       } else {
