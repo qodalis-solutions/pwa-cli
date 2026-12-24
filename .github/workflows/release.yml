@@ -113,7 +113,7 @@ jobs:
   ios-production:
     name: Build and submit to the App Store
     needs: test
-    runs-on: macos-latest
+    runs-on: ${{ vars.IOS_RUNNER || 'macos-latest' }}
     timeout-minutes: 90
     concurrency:
       group: app-store-upload
@@ -127,14 +127,22 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      # The runner image's newest stable Xcode (the project builds with Xcode 27).
+      # GitHub-hosted runners pick the newest stable Xcode and Ruby; a self-hosted Mac brings its own
+      # (Xcode 27 or newer, Ruby 3.2+ with Bundler; see APP_STORE.md).
       - uses: maxim-lobanov/setup-xcode@v1
+        if: runner.environment == 'github-hosted'
         with:
           xcode-version: latest-stable
       - uses: ruby/setup-ruby@v1
+        if: runner.environment == 'github-hosted'
         with:
           ruby-version: '4.0'
           bundler-cache: true
+      - name: Install gems
+        if: runner.environment != 'github-hosted'
+        run: |
+          bundle config set --local path vendor/bundle
+          bundle install
       - run: npm ci
       - name: Install signing certificate and profile
         env:

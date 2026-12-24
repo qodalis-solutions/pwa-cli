@@ -143,7 +143,7 @@ Still placeholders, until the Apple, AdMob and Firebase accounts are set up (det
   units (`src/app/ad-units.appstore.ts`), so the simulator and TestFlight show test ads only.
 - **Analytics**: without `ios/App/App/GoogleService-Info.plist` Firebase is never started and every analytics call does
   nothing; add the file from the Firebase console and rebuild.
-- **Releases**: `develop` uploads to TestFlight and `main` submits to the App Store from CI (`ios-testers` in `ci.yml`, `ios-production` in `release.yml`), see [APP_STORE.md](APP_STORE.md).
+- **Releases**: `develop` uploads to TestFlight and `main` submits to the App Store from CI (`ios-testers` in `ci.yml`, `ios-production` in `release.yml`), see [APP_STORE.md](APP_STORE.md). The iOS jobs run on `macos-latest` unless the repository variable `IOS_RUNNER` names another runner (a self-hosted Mac).
 
 ## Releases
 

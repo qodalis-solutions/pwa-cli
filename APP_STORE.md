@@ -93,8 +93,15 @@ Everything is in the repo, in fastlane `deliver` layout:
 | Merge into `main` | `ios-production` in `release.yml` | Builds with `cap:sync:appstore` (real ad units), uploads, waits for processing, attaches the build to the version, sets the release type to "after approval" and submits for App Review |
 
 Pull requests run no iOS job (macOS minutes); the simulator build is `npm run ios:sim`. Both jobs run on `macos-latest` with
-the newest stable Xcode (`maxim-lobanov/setup-xcode`), share the concurrency group `app-store-upload` and never cancel a
-running upload.
+the newest stable Xcode (`maxim-lobanov/setup-xcode`), or on the runner named by the repository variable `IOS_RUNNER`
+(e.g. a self-hosted Mac). They share the concurrency group `app-store-upload` and never cancel a running upload.
+
+- **Self-hosted Mac** (`IOS_RUNNER`): the Xcode and Ruby setup steps run only on GitHub-hosted runners, so the Mac needs
+  Xcode 27 or newer selected (`xcode-select`) and Ruby 3.2+ with Bundler (the job runs `bundle install` into
+  `vendor/bundle`); Node comes from the setup-node step. The runner's user must be able to create keychains.
+  `scripts/ios-signing.sh remove` deletes only the profile files `install` wrote and the temporary keychain, and restores
+  the keychain search list, so it is safe on a Mac that is somebody's own machine. This repository is public: use a
+  self-hosted runner only while fork pull-request workflows require approval.
 
 - **Build numbers**: the larger of the derived number (`1.3.0` becomes `10300`) and the latest TestFlight build of that
   version plus one, so every upload is accepted and a production build always follows the internal ones.
