@@ -36,56 +36,57 @@ const REPEAT_INTERVAL_MS = 60;
     }
   `,
   styles: `
-    :host
-      display: flex
-      flex-direction: column
-      gap: 2px
-      padding: 3px 4px
-      background: var(--keys-bg)
-      border-top: 1px solid var(--keys-border)
-      touch-action: manipulation
-      user-select: none
-      -webkit-user-select: none
-      -webkit-touch-callout: none
+:host
+  display: flex
+  flex-direction: column
+  gap: 2px
+  padding: 3px 4px
+  background: var(--keys-bg)
+  border-top: 1px solid var(--keys-border)
+  touch-action: manipulation
+  user-select: none
+  -webkit-user-select: none
+  -webkit-touch-callout: none
 
-    .row
-      display: grid
-      gap: 2px
+.row
+  display: grid
+  gap: 2px
 
-    :host(.game)
-      gap: 4px
-      padding: 6px
+:host(.game)
+  gap: 4px
+  padding: 6px
 
-    :host(.game) .row
-      gap: 4px
+:host(.game) .row
+  gap: 4px
 
-    :host(.game) button
-      min-height: 52px
-      border-color: var(--keys-border)
-      font-size: 15px
+:host(.game) button
+  min-height: 52px
+  border-color: var(--keys-border)
+  font-size: 15px
 
-    button
-      min-width: 0
-      min-height: 40px
-      padding: 0 2px
-      border: 1px solid transparent
-      border-radius: 6px
-      background: transparent
-      color: var(--keys-fg)
-      font: 600 13px/1 ui-monospace, 'SF Mono', Menlo, 'Roboto Mono', monospace
-      white-space: nowrap
-      -webkit-tap-highlight-color: transparent
+button
+  min-width: 0
+  min-height: 40px
+  padding: 0 2px
+  border: 1px solid transparent
+  border-radius: 6px
+  background: transparent
+  color: var(--keys-fg)
+  font: 600 13px/1 ui-monospace, 'SF Mono', Menlo, 'Roboto Mono', monospace
+  white-space: nowrap
+  -webkit-tap-highlight-color: transparent
 
-    button:active
-      background: var(--keys-border)
+button:active
+  background: var(--keys-border)
 
-    button.modifier-once
-      border-color: var(--keys-accent)
-      color: var(--keys-accent)
+button.modifier-once
+  border-color: var(--keys-accent)
+  color: var(--keys-accent)
 
-    button.modifier-locked
-      background: var(--keys-accent)
-      color: var(--keys-bg)
+button.modifier-locked
+  background: var(--keys-accent)
+  color: var(--keys-bg)
+
   `,
   host: { role: 'toolbar', 'aria-label': 'Terminal keys' },
 })

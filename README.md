@@ -5,7 +5,7 @@
 # Qodalis CLI for phones
 
 The Qodalis CLI terminal as an installable PWA and an Android app: commands, a file system, an editor and games
-that run offline, with no online account and only anonymous usage statistics (Android, `analytics off` stops them).
+that run on the device, with no online account and only anonymous usage statistics (Android, `analytics off` stops them).
 
 [![CI](https://github.com/qodalis-solutions/pwa-cli/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/qodalis-solutions/pwa-cli/actions/workflows/ci.yml)
 [![Release](https://github.com/qodalis-solutions/pwa-cli/actions/workflows/release.yml/badge.svg)](https://github.com/qodalis-solutions/pwa-cli/actions/workflows/release.yml)
@@ -47,10 +47,10 @@ One Angular codebase, wrapped per platform with [Capacitor](https://capacitorjs.
 | --- | --- | --- | --- |
 | Web (PWA) | Live | GitHub Pages, installable from the browser | `src/` |
 | Android | Live | Google Play (`com.qodalis.cli`, target SDK 36) | `android/` |
-| iOS | Planned | App Store / TestFlight | `ios/` |
+| iOS | In development: builds and runs in the simulator, not on the App Store yet | App Store / TestFlight (planned) | `ios/` |
 | Desktop | Planned | Electron | `electron/` |
 
-Platform code stays in its own folder, npm scripts are prefixed by platform (`android:*`, later `ios:*` and
+Platform code stays in its own folder, npm scripts are prefixed by platform (`android:*`, `ios:*`, later
 `electron:*`), and each platform gets its own tester and production jobs in CI. Per-platform behaviour in the app goes
 through [`src/app/native/native-shell.ts`](src/app/native/native-shell.ts).
 
@@ -81,11 +81,11 @@ in; later launches restore the session. Accounts stay on the device.
 | Introduction | On the first launch, seven slides (swipe, dots, Next, arrow keys) show what the app can do before the terminal; each slide shows a screenshot of the real app (`npm run intro-images`) and its "Try it" runs that command. `intro` opens it again. Translated into the CLI's languages; the Android consent message and banner wait until it closes (`src/app/intro/`) |
 | Extra keys | Two rows: Esc, Tab, Ctrl+C, Home, End, Del, arrows and `/ \| -`, sent as real key presses (`src/app/extra-keys/`). CTRL is sticky: tap it, then a key (also on the keyboard: Ctrl+A/E/U/K/W/L); double-tap locks it. Held arrows and Del repeat |
 | Command keys | Full-screen commands declare the keys they read (`controls` in `@qodalis/cli-core`), shown in place of the extra keys (`src/app/command-keys/`). Games get big buttons, swipes send arrows and a tap rotates (Tetris) or reveals (Minesweeper), and the on-screen keyboard closes while a hardware keyboard keeps working. `nano` (Save, Exit, Find, Cut, Paste, PgUp/PgDn), Wordle and other text commands keep the keyboard with a compact row |
-| Keyboard-aware layout | The terminal stays above the on-screen keyboard (`src/app/viewport.ts`) |
-| No autocorrect on Android | `android.captureInput` in `capacitor.config.ts` makes keyboards send plain keys, so commands arrive exactly as typed |
-| Edge to edge | Respects notches and the navigation bar; the system bars follow the terminal theme |
-| Back button | Closes the keyboard; in a game or prompt presses Escape; otherwise (or pressed twice) backgrounds the app with the session kept |
-| Offline | The PWA is cached by a service worker; the Android app ships everything inside |
+| Keyboard-aware layout | The terminal stays above the on-screen keyboard (`src/app/viewport.ts`); on iOS the web view itself shrinks above it, with no accessory bar (`@capacitor/keyboard`) |
+| No autocorrect | Android: `android.captureInput` in `capacitor.config.ts` makes keyboards send plain keys. iOS: `disableTextAssist` in `native-shell.ts` turns off autocorrect, capitalisation, smart punctuation and predictions on the terminal's input. Commands arrive exactly as typed |
+| Edge to edge | Respects notches, the Dynamic Island, the home indicator and the navigation bar; the system bars follow the terminal theme (iOS is always dark) |
+| Back button (Android; iOS has none) | Closes the keyboard; in a game or prompt presses Escape; otherwise (or pressed twice) backgrounds the app with the session kept |
+| Installed copy | The PWA is cached by a service worker; the Android and iOS apps ship everything inside |
 
 ## Development
 
@@ -116,6 +116,29 @@ default.
 | `npm run cap:sync:play-internal` | Build like the Play internal-testing bundle (test ads, version tagged `internal`) and `cap sync` |
 | `npm run android:open` | Open the project in Android Studio |
 | `npm run cap:sync` | Build and copy the web app into `android/` |
+
+### iOS
+
+Needs macOS with Xcode (27.3 was used) and an iOS simulator runtime (`xcodebuild -downloadPlatform iOS`). The project
+uses **Swift Package Manager**, not CocoaPods: every Capacitor plugin in the app ships a `Package.swift`, so there is
+nothing else to install. No Apple account is needed to run in the simulator.
+
+| Command | What it does |
+| --- | --- |
+| `npm run ios:sim` | Build, `cap sync`, build for the simulator without signing, install and launch on the booted (or first available) iPhone simulator |
+| `npm run ios:sync` | Build and copy the web app into `ios/`; also writes `package.json`'s version into the Xcode project (`scripts/ios-version.mjs`: `1.2.3` is build `10203`, or `IOS_BUILD_NUMBER`) |
+| `npm run ios:open` | Open the project in Xcode |
+| `npm run cap:sync:appstore` | Build like the App Store bundle (the real iOS ad units, once they exist) and `cap sync ios` |
+| `npm run cap:sync:appstore-internal` | Build like the TestFlight bundle (test ads, version tagged `internal`) and `cap sync ios` |
+
+Still placeholders, until the Apple, AdMob and Firebase accounts are set up (details in [APP_STORE.md](APP_STORE.md)):
+
+- **Signing**: none; builds use `CODE_SIGNING_ALLOWED=NO`. No team, certificates or provisioning profiles.
+- **Ads**: Google's sample app ID (`GADApplicationIdentifier` in `ios/App/App/Info.plist`) and Google's public iOS test ad
+  units (`src/app/ad-units.appstore.ts`), so the simulator and TestFlight show test ads only.
+- **Analytics**: without `ios/App/App/GoogleService-Info.plist` Firebase is never started and every analytics call does
+  nothing; add the file from the Firebase console and rebuild.
+- **Store listing**: none; there is no `fastlane/metadata/ios`, no CI job and no iOS privacy-policy text yet.
 
 ## Releases
 
@@ -160,7 +183,7 @@ Google Play from the command line with [fastlane](https://fastlane.tools) (`bund
 
 | Command | What it does |
 | --- | --- |
-| `npm run assets` | Every icon and splash screen from the SVGs in `resources/` |
+| `npm run assets` | Every icon and splash screen from the SVGs in `resources/`, for the PWA, Android and iOS (App Store icon without alpha) |
 | `npm run screenshots` | 8 phone, 8 7-inch and 8 10-inch tablet screenshots and the feature graphic into `fastlane/metadata`, the phone ones also into `public/screenshots` (needs a production build and the network, for `pkg browse`) |
 
 Listing text lives in [`fastlane/metadata/android`](fastlane/metadata/android), one folder per Play locale: en-US,

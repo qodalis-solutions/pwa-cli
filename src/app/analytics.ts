@@ -9,21 +9,49 @@ import {
   ICliModule,
 } from '@qodalis/cli-core';
 
-import { platform } from './native/native-shell';
+import { isIos, isMobileApp } from './native/native-shell';
 
 /**
- * Usage analytics, Android app only (Firebase Analytics, configured by
- * android/app/google-services.json). Firebase records installs, sessions,
+ * Usage analytics, Android and iOS apps only (Firebase Analytics, configured by
+ * android/app/google-services.json and ios/App/App/GoogleService-Info.plist,
+ * which an Xcode build phase copies into the app when it exists. Without the
+ * iOS file the plugin never configures Firebase and the calls below do nothing). Firebase records installs, sessions,
  * app version, device model, OS and country by itself; the app adds one
  * event per command run with the command's name, never its arguments or
  * output. Analytics does not collect the advertising ID
  * (google_analytics_adid_collection_enabled in AndroidManifest.xml); only the
  * AdMob banner uses it (ads.ts). The PWA sends nothing.
  */
-export const analyticsAvailable = platform === 'android';
+export const analyticsAvailable = isMobileApp;
+
+/** iOS cannot read Firebase's setting back (the plugin's isEnabled is Android and web only), so the choice is kept here. */
+const IOS_ANALYTICS_KEY = 'qcli.analytics';
+
+async function isAnalyticsEnabled(): Promise<boolean> {
+  if (isIos) {
+    try {
+      return localStorage.getItem(IOS_ANALYTICS_KEY) !== 'off';
+    } catch {
+      return true;
+    }
+  }
+  return (await FirebaseAnalytics.isEnabled()).enabled;
+}
+
+async function setAnalyticsEnabled(enabled: boolean): Promise<void> {
+  if (isIos) {
+    try {
+      localStorage.setItem(IOS_ANALYTICS_KEY, enabled ? 'on' : 'off');
+    } catch {
+      /* the choice then lasts until the app closes */
+    }
+  }
+  // Firebase keeps this setting across app restarts on Android.
+  await FirebaseAnalytics.setEnabled({ enabled });
+}
 
 /**
- * Sends an app event (the introduction's steps). Android only, like
+ * Sends an app event (the introduction's steps). In the apps only, like
  * `command_run`; the web app sends nothing, but end-to-end tests can collect
  * the events in a `window.qodalisAnalyticsLog` array they create.
  */
@@ -57,18 +85,17 @@ export class AnalyticsCommandProcessor implements ICliCommandProcessor {
   async processCommand(command: CliProcessCommand, context: ICliExecutionContext): Promise<void> {
     const { writer } = context;
     if (!analyticsAvailable) {
-      writer.writeln('The web app sends no analytics. Usage analytics is only in the Android app.');
+      writer.writeln('The web app sends no analytics. Usage analytics is only in the Android and iOS apps.');
       return;
     }
     const action = command.value?.trim().toLowerCase();
     if (action === 'on' || action === 'off') {
-      // Firebase keeps this setting across app restarts.
-      await FirebaseAnalytics.setEnabled({ enabled: action === 'on' });
+      await setAnalyticsEnabled(action === 'on');
     } else if (action) {
       writer.writeError(`Unknown option "${action}". Use: analytics [on|off]`);
       return;
     }
-    const { enabled } = await FirebaseAnalytics.isEnabled();
+    const enabled = await isAnalyticsEnabled();
     const state = enabled
       ? writer.wrapInColor('on', CliForegroundColor.Green)
       : writer.wrapInColor('off', CliForegroundColor.Yellow);
@@ -89,6 +116,10 @@ export const analyticsModule: ICliModule = {
     const registry = context.services.get<ICliCommandProcessorRegistry>(CliProcessorsRegistry_TOKEN);
     if (!analyticsAvailable || !registry || !context.events) {
       return;
+    }
+    if (isIos && !(await isAnalyticsEnabled())) {
+      // iOS forgets nothing in Firebase, but the plugin cannot confirm it: apply the saved choice at start.
+      FirebaseAnalytics.setEnabled({ enabled: false }).catch(() => {});
     }
     context.events.on('command:executed', ({ data }) => {
       const command = commandName(data.command, registry);
