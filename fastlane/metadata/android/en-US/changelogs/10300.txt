@@ -1,0 +1,3 @@
+• server jobs shows a job that is still running as running
+• Smaller fixes and updated components
+• Qodalis CLI 2.14.1
