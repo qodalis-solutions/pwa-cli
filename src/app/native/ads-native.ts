@@ -17,7 +17,7 @@ export const ads = new Ads(
 
 /** Counts the commands the user runs for the full-screen ads (registered commands only, not typos). */
 export const adsModule: ICliModule = {
-  apiVersion: 2,
+  apiVersion: 3,
   name: 'ads',
   async onAfterBoot(context: ICliExecutionContext): Promise<void> {
     const registry = context.services.get<ICliCommandProcessorRegistry>(CliProcessorsRegistry_TOKEN);

@@ -24,7 +24,7 @@ import { regexModule } from '@qodalis/cli-regex';
 import { snakeModule } from '@qodalis/cli-snake';
 import { speedTestModule } from '@qodalis/cli-speed-test';
 import { stopwatchModule } from '@qodalis/cli-stopwatch';
-import { stringModule } from '@qodalis/cli-string';
+import { standardPreset } from '@qodalis/cli-preset-standard';
 import { sudokuModule } from '@qodalis/cli-sudoku';
 import { tetrisModule } from '@qodalis/cli-tetris';
 import { todoModule } from '@qodalis/cli-todo';
@@ -53,9 +53,11 @@ export const CLI_MODULES: ICliModule[] = [
   // stays signed in on their phone until they sign out
   usersModule.configure({ maxSessionLifetime: 0 }),
   deviceModule,
-  // Tools
+  // The standard preset: nano, htop, text (json, diff, ...), datetime, convert,
+  // browser, system and debug
+  ...standardPreset,
+  // More tools
   guidModule,
-  stringModule,
   regexModule,
   encodeModule,
   passwordGeneratorModule,
