@@ -34,8 +34,9 @@ bump here.
 | Repository | Role |
 | --- | --- |
 | [web-cli](https://github.com/qodalis-solutions/web-cli) | The terminal engine, its Angular/React/Vue wrappers and the plugins bundled here |
-| [cli-server-node](https://github.com/qodalis-solutions/cli-server-node), [cli-server-dotnet](https://github.com/qodalis-solutions/cli-server-dotnet), [cli-server-python](https://github.com/qodalis-solutions/cli-server-python) | Optional servers for remote commands; this app does not need one |
-| [cli-server-dashboard](https://github.com/qodalis-solutions/cli-server-dashboard) | Admin dashboard for the servers |
+| [server-node](https://github.com/qodalis-solutions/server-node), [server-dotnet](https://github.com/qodalis-solutions/server-dotnet), [server-python](https://github.com/qodalis-solutions/server-python) | Optional servers for remote commands; this app does not need one |
+| [qodalis-console](https://github.com/qodalis-solutions/qodalis-console) | Qodalis Console: the web interface of the servers |
+| [cli-games](https://github.com/qodalis-solutions/cli-games) | The game plugins |
 | [mcp-cli](https://github.com/qodalis-solutions/mcp-cli) | Connects Claude Code to a server |
 | **pwa-cli** | This repository |
 
