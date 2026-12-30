@@ -6,7 +6,7 @@ import { openTerminal, run, terminalText } from './terminal';
 
 /**
  * `pkg` adds plugins that are not bundled with the app. It asks the Plugin store
- * (plugins.qodalis.com, API under /api/v1/qcli/marketplace) which plugins exist and
+ * (plugins.qodalis.com, API under /api/v1/qd/marketplace) which plugins exist and
  * which version fits, then downloads the bundle from the unpkg/jsDelivr CDNs and
  * checks it against the SHA-384 the store recorded. The network is mocked, and any
  * other external request is aborted so the tests never reach the internet: one
@@ -24,7 +24,7 @@ const SAMPLE = {
 const BUNDLE = `"use strict";
 (() => {
   const module = {
-    apiVersion: 2,
+    apiVersion: 3,
     name: '${SAMPLE.name}',
     processors: [{
       command: 'e2e-sample',
@@ -36,7 +36,7 @@ const BUNDLE = `"use strict";
 })();`;
 
 const INTEGRITY = `sha384-${createHash('sha384').update(BUNDLE, 'utf8').digest('base64')}`;
-const STORE_API = 'https://plugins.qodalis.com/api/v1/qcli/marketplace';
+const STORE_API = 'https://plugins.qodalis.com/api/v1/qd/marketplace';
 
 const SUMMARY = {
   name: SAMPLE.name,
@@ -65,7 +65,7 @@ const DETAIL = {
   versions: [
     {
       version: SAMPLE.version,
-      apiVersion: 2,
+      apiVersion: 3,
       coreRange: null,
       bundle: './umd/index.global.js',
       integrity: INTEGRITY,
@@ -94,7 +94,7 @@ async function mockRegistry(page: Page): Promise<{ requests: string[]; blocked: 
   await page.route(`${STORE_API}/**`, (route) => {
     const url = new URL(route.request().url());
     requests.push(url.href);
-    const path = url.pathname.replace('/api/v1/qcli/marketplace', '');
+    const path = url.pathname.replace('/api/v1/qd/marketplace', '');
     if (path === '/plugins') {
       return route.fulfill({ json: { items: [SUMMARY], total: 1, page: 1, pageSize: 100 } });
     }

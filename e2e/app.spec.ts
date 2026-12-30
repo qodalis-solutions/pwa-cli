@@ -39,6 +39,16 @@ test.describe('terminal app', () => {
     await expect.poll(() => terminalText(page)).toMatch(/snake|tetris|2048/);
   });
 
+  test('runs commands from the standard preset', async ({ page }) => {
+    await openTerminal(page);
+
+    await run(page, 'json format {"a":1}');
+    await expect.poll(() => terminalText(page)).toMatch(/"a": 1/);
+
+    await run(page, 'convert 1 km to m');
+    await expect.poll(() => terminalText(page)).toContain('1000');
+  });
+
   test('keeps files between sessions', async ({ page }) => {
     await openTerminal(page);
     await run(page, 'mkdir /notes');

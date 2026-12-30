@@ -1,0 +1,2 @@
+• The app now runs on Qodalis CLI 3
+• Newer versions of the games and tools

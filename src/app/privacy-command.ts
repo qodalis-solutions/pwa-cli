@@ -80,7 +80,7 @@ export class PrivacyCommandProcessor implements ICliCommandProcessor {
 }
 
 export const appModule: ICliModule = {
-  apiVersion: 2,
+  apiVersion: 3,
   name: 'app',
   processors: [new PrivacyCommandProcessor(), new IntroCommandProcessor()],
 };

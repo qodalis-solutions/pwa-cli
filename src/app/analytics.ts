@@ -109,7 +109,7 @@ export class AnalyticsCommandProcessor implements ICliCommandProcessor {
 }
 
 export const analyticsModule: ICliModule = {
-  apiVersion: 2,
+  apiVersion: 3,
   name: 'analytics',
   processors: [new AnalyticsCommandProcessor()],
   async onAfterBoot(context: ICliExecutionContext): Promise<void> {

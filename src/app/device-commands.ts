@@ -195,7 +195,7 @@ function showWebToast(text: string, duration: number): void {
 }
 
 export const deviceModule: ICliModule = {
-  apiVersion: 2,
+  apiVersion: 3,
   name: 'device',
   description: 'Phone commands: device, battery, network, share, vibrate, toast',
   processors: [
