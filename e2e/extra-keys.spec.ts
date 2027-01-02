@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { currentLine, focusTerminal, openTerminal, run, tapKey, terminalText } from './terminal';
+import { currentLine, focusTerminal, openTerminal, PROMPT_END, run, tapKey, terminalText } from './terminal';
 
 test.describe('extra keys row', () => {
   test.beforeEach(({ isMobile }) => {
@@ -73,7 +73,7 @@ test.describe('extra keys row', () => {
     await tapKey(page, 'Control C');
 
     await expect.poll(running, { timeout: 15_000 }).toBe(false);
-    await expect.poll(() => currentLine(page)).toMatch(/[$#>]\s*$/);
+    await expect.poll(() => currentLine(page)).toMatch(PROMPT_END);
   });
 
   test('CTRL then a letter on the keyboard sends the shortcut (Ctrl+L clears)', async ({ page }) => {
@@ -88,7 +88,7 @@ test.describe('extra keys row', () => {
     await expect(page.locator('[data-key="Control"]')).toHaveAttribute('aria-pressed', 'false');
     await page.keyboard.type('ls');
     // The letter used for the shortcut is not typed as well.
-    await expect.poll(() => currentLine(page)).toMatch(/[$#] ls\s*$/);
+    await expect.poll(() => currentLine(page)).toMatch(/❯ ls\s*$/);
   });
 
   test('CTRL+A and CTRL+E move to the start and end of the line', async ({ page }) => {
@@ -129,7 +129,7 @@ test.describe('extra keys row', () => {
     await tapKey(page, 'Delete');
     await tapKey(page, 'End');
     await page.keyboard.type('!');
-    await expect.poll(() => currentLine(page)).toMatch(/[$#] echo home-end!\s*$/);
+    await expect.poll(() => currentLine(page)).toMatch(/❯ echo home-end!\s*$/);
   });
 
   test('holding an arrow repeats it', async ({ page }) => {
@@ -145,7 +145,7 @@ test.describe('extra keys row', () => {
     await page.mouse.up();
     await page.keyboard.type('|');
     const line = await currentLine(page);
-    const moved = 'abcdefghijklmnop'.length - line.replace(/^.*[$#] /, '').indexOf('|');
+    const moved = 'abcdefghijklmnop'.length - line.replace(/^.*❯ /, '').indexOf('|');
     expect(moved).toBeGreaterThan(3);
   });
 

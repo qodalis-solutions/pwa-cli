@@ -134,8 +134,8 @@ test.describe('packages (pkg)', () => {
     const { requests, blocked } = await mockRegistry(page);
     await openTerminal(page);
     await run(page, 'pkg browse');
-    await expect.poll(() => terminalText(page)).toContain('e2e-sample');
-    expect(await terminalText(page)).toContain('not installed');
+    // At phone width the table cuts the long name in the middle (`e2e-…le`).
+    await expect.poll(() => terminalText(page)).toMatch(/^e2e-\S*le\b.*v1\.0\.0\s+\S+ not installed/m);
     expect(requests.some((url) => url.startsWith(`${STORE_API}/plugins`))).toBe(true);
     expect(blocked).toEqual([]);
   });

@@ -7,15 +7,15 @@ test.describe('device commands', () => {
     await openTerminal(page);
     await run(page, 'device');
     const text = await terminalText(page);
-    expect(text).toMatch(/Model\s+:/);
-    expect(text).toMatch(/System\s+:/);
-    expect(text).toMatch(/Platform\s+:\s+web/);
+    expect(text).toMatch(/^Model\s+\S/m);
+    expect(text).toMatch(/^System\s+\S/m);
+    expect(text).toMatch(/^Platform\s+web/m);
   });
 
   test('network says whether the phone is online', async ({ page }) => {
     await openTerminal(page);
     await run(page, 'net');
-    await expect.poll(() => terminalText(page)).toMatch(/Status\s+:\s+online/);
+    await expect.poll(() => terminalText(page)).toMatch(/^Status\s+online/m);
   });
 
   test('battery shows a level or says it is not available', async ({ page }) => {
@@ -29,7 +29,7 @@ test.describe('device commands', () => {
     await run(page, 'vibrate 50');
     expect(await terminalText(page)).not.toMatch(/not found|must be/);
     await run(page, 'vibrate abc');
-    await expect.poll(() => terminalText(page)).toContain('positive number');
+    await expect.poll(() => terminalText(page)).toContain('Not a valid duration');
   });
 
   test('toast shows the message on screen', async ({ page }) => {

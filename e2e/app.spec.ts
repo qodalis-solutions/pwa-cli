@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { currentLine, openTerminal, run, terminalText } from './terminal';
+import { currentLine, openTerminal, PROMPT_END, run, terminalText } from './terminal';
 
 test.describe('terminal app', () => {
   test('boots to a prompt without errors', async ({ page }) => {
@@ -10,7 +10,7 @@ test.describe('terminal app', () => {
 
     await openTerminal(page);
 
-    expect(await terminalText(page)).toContain('Welcome to Web CLI');
+    expect(await terminalText(page)).toMatch(/Qodalis CLI \d+\.\d+\.\d+ · type help to start/);
     expect(errors).toEqual([]);
   });
 
@@ -73,17 +73,18 @@ test.describe('terminal app', () => {
 
   test('prompt is ready for input after boot', async ({ page }) => {
     await openTerminal(page);
-    expect(await currentLine(page)).toMatch(/\$\s*$/);
+    expect(await currentLine(page)).toMatch(PROMPT_END);
   });
 });
 
 test('privacy command links to the published policy', async ({ page }) => {
   await openTerminal(page);
   await run(page, 'privacy');
-  const text = await terminalText(page);
+  // Long lines wrap at the phone's width: compare the words, not the rows.
+  const text = (await terminalText(page)).replace(/\s+/g, ' ');
   expect(text).toContain('sends usage statistics');
   expect(text).toContain('The web app has no ads');
-  expect(text).toContain('https://cli.qodalis.com/privacy/');
+  expect(text.replace(/ /g, '')).toContain('https://cli.qodalis.com/privacy/');
 });
 
 test('analytics command: the web app sends none', async ({ page }) => {
@@ -91,6 +92,6 @@ test('analytics command: the web app sends none', async ({ page }) => {
   page.on('request', (r) => requests.push(r.url()));
   await openTerminal(page);
   await run(page, 'analytics');
-  expect(await terminalText(page)).toContain('The web app sends no analytics');
+  expect((await terminalText(page)).replace(/\s+/g, ' ')).toContain('The web app sends no analytics');
   expect(requests.filter((url) => /google-analytics|firebase|googletagmanager/.test(url))).toEqual([]);
 });

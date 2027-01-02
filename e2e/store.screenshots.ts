@@ -78,7 +78,7 @@ async function scrollToLine(page: Page, pattern: RegExp): Promise<void> {
 
 /** Scrolls the line where `command` was typed to the top. */
 async function scrollToCommand(page: Page, command: string): Promise<void> {
-  await scrollToLine(page, new RegExp(`\\$ ${command}$`));
+  await scrollToLine(page, new RegExp(`❯ ${command}$`));
 }
 
 /**
@@ -241,7 +241,7 @@ test('feature-graphic', async ({ page }) => {
       <div>
         <div style="font:700 64px/1.1 system-ui,sans-serif">Qodalis CLI</div>
         <div style="margin-top:18px;font-size:26px;color:#9cc7ea">A terminal in your pocket</div>
-        <div style="margin-top:28px;font-size:22px;color:#6fb3e0">$ <span style="color:#e6edf5">guid new | tetris | qr</span></div>
+        <div style="margin-top:28px;font-size:22px;color:#6fb3e0">~ ❯ <span style="color:#e6edf5">guid new | tetris | qr</span></div>
       </div>
     </body></html>`);
   await page.screenshot({ path: `${IMAGES}/featureGraphic.png`, scale: 'css' });

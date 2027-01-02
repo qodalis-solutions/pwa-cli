@@ -137,9 +137,9 @@ export class AppComponent {
     this.destroyRef.onDestroy(enableTouchScroll(terminal, () => this.playing()));
     // Full-screen commands run as the context processor; their keys replace the extra keys.
     terminal.onRender(() => this.syncCommandPad(engine));
-    this.syncBackground(terminal.options.theme?.background);
+    this.syncBackground(terminal.options.theme);
     // `theme` commands change the terminal colours at any time.
-    terminal.onRender(() => this.syncBackground(terminal.options.theme?.background));
+    terminal.onRender(() => this.syncBackground(terminal.options.theme));
     // Boot and the welcome message are done; end-to-end tests wait for this.
     (window as unknown as { qodalisCli?: CliEngine }).qodalisCli = engine;
     this.engine = engine;
@@ -380,13 +380,20 @@ export class AppComponent {
     return true;
   }
 
-  /** Paints the safe areas and system bars in the terminal's background colour. */
-  private syncBackground(color: string | undefined): void {
-    if (!color || color === this.background) {
+  /**
+   * Paints the safe areas, the system bars and the extra keys row in the terminal's colours
+   * (its theme: the new look has a dark `default` and a light `light` palette).
+   */
+  private syncBackground(theme: { background?: string; foreground?: string; cursor?: string } | undefined): void {
+    const color = theme?.background;
+    if (!color || `${color}|${theme?.foreground}|${theme?.cursor}` === this.background) {
       return;
     }
-    this.background = color;
-    document.documentElement.style.setProperty('--app-bg', color);
+    this.background = `${color}|${theme?.foreground}|${theme?.cursor}`;
+    const root = document.documentElement.style;
+    root.setProperty('--app-bg', color);
+    if (theme?.foreground) root.setProperty('--app-fg', theme.foreground);
+    if (theme?.cursor) root.setProperty('--app-accent', theme.cursor);
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
   }
 

@@ -89,7 +89,7 @@ test.describe('first-run introduction', () => {
     expect(await events(page)).toContainEqual({ name: 'intro_try_it', params: { slide: 4, command: 'ls' } });
     // The account setup comes first; the command runs at the first prompt.
     await completeFirstRunSetup(page);
-    await expect.poll(() => terminalText(page)).toMatch(/[$#] ls$/m);
+    await expect.poll(() => terminalText(page)).toMatch(/❯ ls$/m);
   });
 
   test('arrow keys turn the slides, Tab stays inside, Escape skips', async ({ page }) => {
@@ -150,5 +150,5 @@ test('the intro command opens it again and is listed in help', async ({ page }) 
   await expect(currentSlide(page).getByRole('heading')).toHaveText('Welcome');
   await currentSlide(page).getByRole('button', { name: /Try it/ }).click();
   await expect(dialog(page)).toBeHidden();
-  await expect.poll(() => terminalText(page)).toMatch(/[$#] help$/m);
+  await expect.poll(() => terminalText(page)).toMatch(/❯ help$/m);
 });
