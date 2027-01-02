@@ -99,7 +99,7 @@ const shots: { name: string; locale?: string; expect?: RegExp[]; script: (page: 
   },
   {
     name: 'tools',
-    expect: [/^[0-9a-f]{8}-[0-9a-f]{4}-/m, /Generated Password/, /Su Mo Tu We Th Fr Sa/, /qr-code\.png/],
+    expect: [/^[0-9a-f]{8}-[0-9a-f]{4}-/m, /Generated Password/, /Su Mo Tu We Th Fr Sa/, /QR Code for/],
     script: async (page) => {
       await clearScreen(page);
       await run(page, 'string upper hello world');
@@ -136,7 +136,9 @@ const shots: { name: string; locale?: string; expect?: RegExp[]; script: (page: 
   },
   {
     name: 'charts',
-    expect: [/Small steps every day/, /Fri \|/, /^\s+1\s+2\s+3/m],
+    // The two charts are drawn as pictures, so no text to match: they leave blank rows between their commands.
+    // (The tablet screen is too short for both: the bar chart has scrolled off there.)
+    expect: [/Small steps every day/, /chart line\n\s*\n\s*\n\s*\n/],
     script: async (page) => {
       // Wrapped lines erase the prompts above them, which run() counts: these do not wait for one.
       await run(page, 'echo "Mon:6\\nTue:9\\nWed:7\\nThu:11\\nFri:14" > week.txt', { wait: false });
@@ -180,12 +182,12 @@ const shots: { name: string; locale?: string; expect?: RegExp[]; script: (page: 
   {
     name: 'language',
     locale: 'de-DE',
-    expect: [/spielen/, /kodieren/],
+    expect: [/Generatoren/, /Kodierung/, /Netzwerk/],
     script: async (page) => {
       await clearScreen(page);
       await run(page, 'help');
-      // Encoding, charts and games, with their German descriptions.
-      await scrollToLine(page, /^\s*Encoding$/);
+      // Generators, encoding and network, with their German descriptions.
+      await scrollToLine(page, /^\s*Generatoren$/);
     },
   },
 ];

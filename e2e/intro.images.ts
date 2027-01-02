@@ -84,7 +84,7 @@ test('welcome: help', async ({ page }) => {
   await run(page, 'help');
   // The start of the list: the banner, the versions and the first commands.
   await scrollToCommand(page, 'help');
-  await capture(page, 'welcome', 17);
+  await capture(page, 'welcome', 20);
 });
 
 test('getting around: history and Tab', async ({ page }) => {
@@ -137,7 +137,7 @@ test('more packages: pkg browse', async ({ page }) => {
   await openTerminal(page);
   await clearScreen(page);
   await run(page, 'pkg browse');
-  await expect.poll(() => terminalLines(page)).toContainEqual(expect.stringMatching(/Available packages/));
+  await expect.poll(() => terminalLines(page)).toContainEqual(expect.stringMatching(/Plugins in the plugin store/));
   await scrollToCommand(page, 'pkg browse');
   await capture(page, 'packages', 11);
 });
