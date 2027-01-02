@@ -32,7 +32,7 @@ test.describe('first-run introduction', () => {
     // The slide's screenshot of the real app, described for screen readers.
     const image = currentSlide(page).getByRole('img');
     await expect(image).toHaveAttribute('alt', /help prints the Qodalis CLI banner/);
-    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(784);
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(788);
 
     const box = await dialog(page).boundingBox();
     const viewport = page.viewportSize()!;

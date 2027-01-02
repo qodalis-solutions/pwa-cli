@@ -1,0 +1,4 @@
+• A new look for the terminal: fresh colors, a one-line welcome and a clearer prompt
+• Prompts and questions are easier to read, and setting up your account is now one form
+• Tables, lists and errors share one tidy style, and errors tell you what to try next
+• Games and tools updated to the latest versions
