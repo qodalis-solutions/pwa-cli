@@ -7,6 +7,7 @@ import {
   ICliCommandProcessorRegistry,
   ICliExecutionContext,
   ICliModule,
+  writeWrapped,
 } from '@qodalis/cli-core';
 
 import { isIos, isMobileApp } from './native/native-shell';
@@ -83,16 +84,16 @@ export class AnalyticsCommandProcessor implements ICliCommandProcessor {
   valueRequired = false;
 
   async processCommand(command: CliProcessCommand, context: ICliExecutionContext): Promise<void> {
-    const { writer } = context;
+    const { writer, view } = context;
     if (!analyticsAvailable) {
-      writer.writeln('The web app sends no analytics. Usage analytics is only in the Android and iOS apps.');
+      writeWrapped(context, 'The web app sends no analytics. Usage analytics is only in the Android and iOS apps.');
       return;
     }
     const action = command.value?.trim().toLowerCase();
     if (action === 'on' || action === 'off') {
       await setAnalyticsEnabled(action === 'on');
     } else if (action) {
-      writer.writeError(`Unknown option "${action}". Use: analytics [on|off]`);
+      await view.error(`Unknown option "${action}"`, { hint: 'Use: analytics [on|off]' });
       return;
     }
     const enabled = await isAnalyticsEnabled();
@@ -100,9 +101,8 @@ export class AnalyticsCommandProcessor implements ICliCommandProcessor {
       ? writer.wrapInColor('on', CliForegroundColor.Green)
       : writer.wrapInColor('off', CliForegroundColor.Yellow);
     writer.writeln(`Usage analytics is ${state}.`);
-    writer.writeln('It counts app use and the names of the commands you run, never their arguments,');
-    writer.writeln('output or your files. It has no advertising ID and is not linked to your account.');
-    writer.writeln(
+    writeWrapped(context, 'It counts app use and the names of the commands you run, never their arguments, output or your files. It has no advertising ID and is not linked to your account.');
+    await view.hint(
       `Run ${writer.wrapInColor(enabled ? 'analytics off' : 'analytics on', CliForegroundColor.Cyan)} to turn it ${enabled ? 'off' : 'on'}.`,
     );
   }

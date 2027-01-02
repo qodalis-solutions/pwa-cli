@@ -1,11 +1,14 @@
 // Safe-area insets: env() on browsers, plus the --safe-area-inset-* variables
 // Capacitor's SystemBars injects on Android WebViews that report env() as 0.
 \:root
-  --app-bg: #000
-  --keys-bg: #111418
-  --keys-fg: #d7dde5
-  --keys-border: #262b33
-  --keys-accent: #5aa9f0
+  --app-bg: #0d1117
+  // The terminal's own colours (app.component.ts sets them from the theme); the keys row is built from them.
+  --app-fg: #d7dde6
+  --app-accent: #6cb6ff
+  --keys-bg: color-mix(in srgb, var(--app-bg) 94%, var(--app-fg))
+  --keys-fg: color-mix(in srgb, var(--app-fg) 88%, var(--app-bg))
+  --keys-border: color-mix(in srgb, var(--app-bg) 84%, var(--app-fg))
+  --keys-accent: var(--app-accent)
   --inset-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px))
   --inset-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px))
   --inset-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))

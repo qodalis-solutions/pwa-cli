@@ -42,13 +42,13 @@ async function scrollToCommand(page: Page, command: string): Promise<void> {
     const terminal = (window as any).qodalisCli.getTerminal();
     const buffer = terminal.buffer.active;
     for (let i = buffer.length - 1; i >= 0; i--) {
-      if (buffer.getLine(i)?.translateToString(true).endsWith(`$ ${command}`)) {
+      if (buffer.getLine(i)?.translateToString(true).endsWith(`❯ ${command}`)) {
         terminal.scrollToLine(i);
         return;
       }
     }
   }, command);
-  await expect.poll(async () => (await visibleRows(page))[0]).toMatch(new RegExp(`\\$ ${command}$`));
+  await expect.poll(async () => (await visibleRows(page))[0]).toMatch(new RegExp(`❯ ${command}$`));
 }
 
 /**
@@ -98,7 +98,7 @@ test('getting around: history and Tab', async ({ page }) => {
   // Tab completes the command being typed.
   await page.keyboard.type('gen');
   await page.keyboard.press('Tab');
-  await expect.poll(async () => (await visibleRows(page)).join('\n')).toMatch(/\$ generate-password\s*$/m);
+  await expect.poll(async () => (await visibleRows(page)).join('\n')).toMatch(/❯ generate-password\s*$/m);
   await capture(page, 'getting-around', 18);
 });
 

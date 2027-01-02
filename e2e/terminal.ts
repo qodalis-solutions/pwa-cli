@@ -36,31 +36,32 @@ async function drawnLines(page: Page): Promise<string[]> {
 /**
  * Answers the users plugin's first-run setup (shown on a fresh install, before
  * the engine reports ready) with {@link TEST_USER}. Returns once the app is ready.
+ *
+ * Since CLI 3.7 the setup is one form: the field rows show their label (long ones cut with an
+ * ellipsis at phone width) and `❯` marks the one being edited; Enter moves to the next field and,
+ * on the `[ Create ]` row, submits.
  */
 export async function completeFirstRunSetup(page: Page): Promise<void> {
   const ready = () => page.evaluate(() => !!(window as any).qodalisCli);
   const deadline = Date.now() + 30_000;
-  // The screen when the last answer was typed: the next one waits for a new prompt.
-  let answered = '';
+  // Each row is answered once: the marker moves on after Enter.
+  const answered = new Set<string>();
   while (!(await ready())) {
     const lines = await drawnLines(page);
-    const line = lines[lines.length - 1] ?? '';
-    if (Date.now() > deadline) throw new Error(`The app did not get ready; last line: ${line}`);
-    const screen = lines.join('\n');
-    const answer = /Username:\s*$/.test(line)
-      ? TEST_USER.name
-      : /Email:\s*$/.test(line)
-        ? TEST_USER.email
-        : /Full name.*:\s*$/.test(line) || /Home directory.*:\s*$/.test(line)
-          ? ''
-          : /[Pp]assword.*:\s*$/.test(line)
+    if (Date.now() > deadline) throw new Error(`The app did not get ready; last line: ${lines[lines.length - 1] ?? ''}`);
+    const current = lines.map((l) => l.match(/^\s*❯ (.*)$/)?.[1]?.trim()).find((l) => l !== undefined);
+    if (lines.some((l) => l.includes('Create the first account')) && current && !answered.has(current)) {
+      const answer = current.startsWith('Username')
+        ? TEST_USER.name
+        : current.startsWith('Email')
+          ? TEST_USER.email
+          : current.startsWith('Password') || current.startsWith('Confirm')
             ? TEST_USER.password
-            : undefined;
-    if (answer !== undefined && screen !== answered) {
+            : '';
       await page.locator('.xterm-helper-textarea').focus();
-      await page.keyboard.type(answer);
+      if (answer) await page.keyboard.type(answer);
       await page.keyboard.press('Enter');
-      answered = screen;
+      answered.add(current);
     }
     await page.waitForTimeout(200);
   }
@@ -70,8 +71,11 @@ export async function completeFirstRunSetup(page: Page): Promise<void> {
 export async function openTerminal(page: Page): Promise<void> {
   await page.goto('/');
   await completeFirstRunSetup(page);
-  await expect.poll(() => currentLine(page), { timeout: 15_000 }).toMatch(/[$#>]\s*$/);
+  await expect.poll(() => currentLine(page), { timeout: 15_000 }).toMatch(PROMPT_END);
 }
+
+/** A prompt with nothing typed after it: `~ ❯`. */
+export const PROMPT_END = /❯\s*$/;
 
 export async function focusTerminal(page: Page): Promise<void> {
   await page.locator('.xterm-helper-textarea').focus();
@@ -79,7 +83,7 @@ export async function focusTerminal(page: Page): Promise<void> {
 
 /** Number of prompts in the buffer, used to tell when a command finished. */
 async function promptCount(page: Page): Promise<number> {
-  return (await terminalLines(page)).filter((l) => /^\S*[$#] /.test(l + ' ')).length;
+  return (await terminalLines(page)).filter((l) => /^\S.* ❯(\s|$)/.test(l)).length;
 }
 
 /** Types a command, presses Enter and waits for the next prompt. */

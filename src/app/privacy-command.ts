@@ -4,6 +4,7 @@ import {
   ICliCommandProcessor,
   ICliExecutionContext,
   ICliModule,
+  writeWrapped,
 } from '@qodalis/cli-core';
 
 import { IntroCommandProcessor } from './intro/intro';
@@ -30,49 +31,46 @@ export class PrivacyCommandProcessor implements ICliCommandProcessor {
   ];
 
   async processCommand(command: CliProcessCommand, context: ICliExecutionContext): Promise<void> {
-    const { writer } = context;
+    const { writer, view } = context;
     const action = command.value?.trim().toLowerCase();
     if (action === 'choices') {
       await this.showChoices(context);
       return;
     } else if (action) {
-      writer.writeError(`Unknown option "${action}". Use: privacy [choices] [--open]`);
+      await view.error(`Unknown option "${action}"`, { hint: 'Use: privacy [choices] [--open]' });
       return;
     }
     if (command.args['open']) {
       window.open(PRIVACY_POLICY_URL, '_blank');
     }
-    writer.writeln(writer.wrapInColor('Privacy policy', CliForegroundColor.Cyan));
-    writer.writeln(`• The ${platformLabel} app sends usage statistics: app use and`);
-    writer.writeln('  command names, never arguments, output or files.');
-    writer.writeln(`  Turn them off with ${writer.wrapInColor('analytics off', CliForegroundColor.Cyan)}. The web app sends none.`);
-    writer.writeln(`• The ${platformLabel} app shows a Google AdMob banner. Google may use the advertising ID`);
-    writer.writeln('  and approximate location (from the IP) to show and measure ads; in the EEA, UK');
-    writer.writeln('  and Switzerland it asks for your consent first. The web app has no ads.');
-    if (ads.privacyOptionsRequired) {
-      writer.writeln(`  Change your choice with ${writer.wrapInColor('privacy choices', CliForegroundColor.Cyan)}.`);
-    }
-    writer.writeln('• No online accounts; nothing else tracks you.');
-    writer.writeln('• Your user account, history, settings, files and to-dos stay on this device');
-    writer.writeln(`  (and in your ${isIos ? 'iCloud or iTunes' : 'Android'} backup, if you use one); passwords are stored only as a hash.`);
-    writer.writeln('• Apart from ads and analytics, the network is used only by commands you run');
-    writer.writeln('  (curl, wget, speed-test).');
-    writer.writeln('• The keyboard is asked not to learn what you type.');
+    const cyan = (text: string) => writer.wrapInColor(text, CliForegroundColor.Cyan);
+    const items = [
+      `The ${platformLabel} app sends usage statistics: app use and command names, never arguments, output or files. Turn them off with analytics off. The web app sends none.`,
+      `The ${platformLabel} app shows a Google AdMob banner. Google may use the advertising ID and approximate location (from the IP) to show and measure ads; in the EEA, UK and Switzerland it asks for your consent first. The web app has no ads.${
+        ads.privacyOptionsRequired ? ` Change your choice with privacy choices.` : ''
+      }`,
+      'No online accounts; nothing else tracks you.',
+      `Your user account, history, settings, files and to-dos stay on this device (and in your ${isIos ? 'iCloud or iTunes' : 'Android'} backup, if you use one); passwords are stored only as a hash.`,
+      'Apart from ads and analytics, the network is used only by commands you run (curl, wget, speed-test).',
+      'The keyboard is asked not to learn what you type.',
+    ];
+    await view.section('Privacy policy');
+    items.forEach((item) => writeWrapped(context, `• ${item}`));
     writer.writeln('');
-    writer.writeln(`Full policy: ${writer.wrapInColor(PRIVACY_POLICY_URL, CliForegroundColor.Blue)}`);
+    writer.writeLink(`Full policy: ${PRIVACY_POLICY_URL}`, PRIVACY_POLICY_URL);
     if (!command.args['open']) {
-      writer.writeln(`Run ${writer.wrapInColor('privacy --open', CliForegroundColor.Cyan)} to open it.`);
+      await view.hint(`Run ${cyan('privacy --open')} to open it.`);
     }
   }
 
   private async showChoices(context: ICliExecutionContext): Promise<void> {
     const { writer } = context;
     if (!isMobileApp) {
-      writer.writeln('The web app shows no ads, so there is no ad consent to change.');
+      writeWrapped(context, 'The web app shows no ads, so there is no ad consent to change.');
       return;
     }
     if (!(await ads.showPrivacyOptions())) {
-      writer.writeln('Ad consent choices are only needed in the EEA, the UK and Switzerland.');
+      writeWrapped(context, 'Ad consent choices are only needed in the EEA, the UK and Switzerland.');
       return;
     }
     writer.writeSuccess('Your ad consent choices are saved.');

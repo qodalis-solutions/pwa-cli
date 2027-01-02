@@ -69,7 +69,7 @@ export class DeviceCommandProcessor implements ICliCommandProcessor {
       entries.push(['App', `${app.name} ${versionLabel(app.version, app.build)}`]);
     }
     entries.push(['Language', (await Device.getLanguageTag()).value]);
-    context.writer.writeKeyValue(entries.filter(([, v]) => !!v));
+    await context.view.keyValue(entries.filter(([, v]) => !!v));
   }
 }
 
@@ -105,7 +105,7 @@ export class NetworkCommandProcessor implements ICliCommandProcessor {
   async processCommand(_: CliProcessCommand, context: ICliExecutionContext): Promise<void> {
     const { writer } = context;
     const { connected, connectionType } = await Network.getStatus();
-    writer.writeKeyValue([
+    await context.view.keyValue([
       ['Status', connected ? writer.wrapInColor('online', CliForegroundColor.Green) : writer.wrapInColor('offline', CliForegroundColor.Red)],
       ['Connection', connectionType],
     ]);
@@ -121,14 +121,14 @@ export class ShareCommandProcessor implements ICliCommandProcessor {
   parameters = [{ name: 'title', description: 'Title of the shared text', required: false, type: 'string' as const }];
 
   async processCommand(command: CliProcessCommand, context: ICliExecutionContext): Promise<void> {
-    const { writer } = context;
+    const { writer, view } = context;
     const text = inputText(command);
     if (!text) {
-      writer.writeError('Nothing to share. Usage: share <text>, or pipe a command into it: guid new | share');
+      await view.error('Nothing to share', { hint: 'Use: share <text>, or pipe a command into it: guid new | share' });
       return;
     }
     if (!(await Share.canShare()).value) {
-      writer.writeError('Sharing is not available here. Copy the text instead.');
+      await view.error('Sharing is not available here', { hint: 'Copy the text instead' });
       return;
     }
     try {
@@ -153,7 +153,7 @@ export class VibrateCommandProcessor implements ICliCommandProcessor {
   async processCommand(command: CliProcessCommand, context: ICliExecutionContext): Promise<void> {
     const requested = Number(command.args['ms'] ?? command.value ?? 200);
     if (!Number.isFinite(requested) || requested <= 0) {
-      context.writer.writeError('The duration must be a positive number of milliseconds.');
+      await context.view.error('Not a valid duration', { hint: 'Use: vibrate 500 (milliseconds)' });
       return;
     }
     const duration = Math.min(requested, 5000);
@@ -172,7 +172,7 @@ export class ToastCommandProcessor implements ICliCommandProcessor {
   async processCommand(command: CliProcessCommand, context: ICliExecutionContext): Promise<void> {
     const text = inputText(command);
     if (!text) {
-      context.writer.writeError('Usage: toast <message>');
+      await context.view.error('No message to show', { hint: 'Use: toast <message>' });
       return;
     }
     const long = !!command.args['long'];

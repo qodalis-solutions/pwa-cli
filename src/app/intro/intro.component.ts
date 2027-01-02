@@ -104,10 +104,10 @@ const SWIPE_PX = 50;
   `,
   styles: `
 :host
-  --intro-bg: #0b0e13
+  --intro-bg: #0d1117
   --intro-fg: #e6edf3
   --intro-muted: #9aa6b2
-  --intro-card: #151a21
+  --intro-card: #161b22
   --intro-border: #2a313b
   --intro-accent: #5aa9f0
   --intro-accent-fg: #06121f
@@ -187,7 +187,7 @@ img
   max-height: 40dvh
   border: 1px solid var(--intro-border)
   border-radius: 10px
-  background: #0b0d16
+  background: #0d1117
   user-select: none
   -webkit-user-drag: none
 
